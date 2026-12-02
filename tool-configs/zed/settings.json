@@ -14,6 +14,14 @@
   },
   "proxy": "",
   "icon_theme": "Colored Zed Icons Theme Dark",
+  "auto_install_extensions": {
+    "fastapi-snippets": true,
+    "go-snippets": true,
+    "html-snippets": true,
+    "markdown-snippets": true,
+    "python-snippets": true,
+    "typescript-snippets": true
+  },
   "session": {
     "trust_all_worktrees": false
   },

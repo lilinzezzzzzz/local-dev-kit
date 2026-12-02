@@ -141,6 +141,33 @@
       "type": "registry"
     }
   },
+  "lsp": {
+    "ruff": {
+      "initialization_options": {
+        "settings": {
+          "configurationPreference": "editorOnly",
+          "configuration": {
+            "line-length": 88,
+            "lint": {
+              "preview": true,
+              "select": ["E", "F", "I", "UP", "B", "C4", "SIM", "PLR6301", "PLR1711", "PLR1733", "PLR1714"],
+              "ignore": ["I001", "E501"],
+              "flake8-bugbear": {
+                "extend-immutable-calls": [
+                  "fastapi.Query",
+                  "fastapi.Path",
+                  "fastapi.Header",
+                  "fastapi.Depends",
+                  "fastapi.Body",
+                  "fastapi.File"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "base_keymap": "VSCode",
   "ui_font_size": 16,
   "buffer_font_size": 12.5,

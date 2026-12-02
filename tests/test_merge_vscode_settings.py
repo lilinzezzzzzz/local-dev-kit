@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -39,6 +40,17 @@ class ConfigurationSplitTest(unittest.TestCase):
             "fastapi.Depends",
             user["ruff.configuration"]["lint"]["flake8-bugbear"]["extend-immutable-calls"],
         )
+
+    def test_ruff_template_matches_zed_and_vscode_editor_only_rules(self) -> None:
+        with (BASE_DIR.parent / "ruff/ruff.toml").open("rb") as config_file:
+            rules = tomllib.load(config_file)
+        vscode = settings_merger.merge_settings(BASE_DIR, "user")
+        zed = settings_merger.parse_jsonc(BASE_DIR.parent / "zed/settings.json")
+        ruff = zed["lsp"]["ruff"]["initialization_options"]["settings"]
+        self.assertEqual(vscode["ruff.configurationPreference"], "editorOnly")
+        self.assertEqual(ruff["configurationPreference"], "editorOnly")
+        self.assertEqual(vscode["ruff.configuration"], rules)
+        self.assertEqual(ruff["configuration"], rules)
 
     def test_user_defaults_do_not_impose_project_environment_or_test_layout(self) -> None:
         user = settings_merger.merge_settings(BASE_DIR, "user")

@@ -1,5 +1,5 @@
 [Unit]
-Description=Check dev-workspace host disk usage every five minutes
+Description=Check Local Dev Kit host disk usage every five minutes
 
 [Timer]
 OnBootSec=2min

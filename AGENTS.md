@@ -2,7 +2,7 @@
 
 ## Scope
 
-- 本文件适用于整个 `dev-workspace` 仓库。
+- 本文件适用于整个 `local-dev-kit` 仓库。
 - 本仓库主要维护本地开发工作区：Docker Compose 基础设施、Python 开发容器、终端/VS Code 配置、SSH 密钥同步说明和辅助脚本。
 
 ## Repository Rules

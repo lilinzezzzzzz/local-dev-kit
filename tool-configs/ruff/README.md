@@ -6,7 +6,7 @@
 
 如果项目已有 `ruff.toml` 或在 `pyproject.toml` 中定义了 `[tool.ruff]`，并且你希望终端里的 `ruff check`、`ruff format`、Zed 的 Ruff 检查任务及 CI 使用你的规则，就将 `tool-configs/ruff/ruff.toml` 同步到目标项目根目录的 `.ruff.toml`。按默认方式查找配置的 Ruff 命令会优先读取这个文件。
 
-从 `dev-workspace` 仓库根目录运行以下命令，将 `/path/to/project` 换成目标项目路径。
+从 `local-dev-kit` 仓库根目录运行以下命令，将 `/path/to/project` 换成目标项目路径。
 
 ```bash
 cp -i tool-configs/ruff/ruff.toml "/path/to/project/.ruff.toml"

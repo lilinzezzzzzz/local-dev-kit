@@ -18,7 +18,7 @@ fi
 
 if (( usage >= threshold )); then
   message="磁盘使用率告警: mount=${mount_point} usage=${usage}% threshold=${threshold}%"
-  logger -p daemon.err -t dev-workspace-disk-usage -- "$message"
+  logger -p daemon.err -t local-dev-kit-disk-usage -- "$message"
   echo "$message" >&2
   exit 1
 fi

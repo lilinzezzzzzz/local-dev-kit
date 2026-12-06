@@ -1,12 +1,12 @@
-# dev-workspace
+# Local Dev Kit
 
-基于 Docker 的本地开发工作区，包含一个可通过 SSH 进入的 Python 开发容器，以及常用的本地基础设施服务。
+Local Dev Kit 用于搭建本地开发环境、启动常用服务并复用开发工具配置。
 
 当前仓库重点覆盖三类内容：
 
 - `python-workspace` 开发容器：Debian Bookworm + `uv` + 多版本 Python
 - 本地基础设施：Redis、MySQL、Milvus、Attu
-- 开发工具配置：VS Code、AI assistants、提示词与 SSH 密钥说明
+- 开发工具配置：VS Code、Zed、终端、Ruff 和 SSH 密钥说明
 
 ## 当前服务
 
@@ -260,20 +260,20 @@ docker logs python-workspace
 
 Milvus、etcd 和 MinIO 的 `json-file` 日志按单文件 `50 MB`、最多 `3` 个文件轮转，并使用 `unless-stopped` 重启策略。宿主机也应在 `/etc/docker/daemon.json` 中配置相同的默认日志上限，避免其他新建容器产生无限增长的日志文件。
 
-Linux 主机可以安装仓库提供的磁盘检查 timer：
+Linux 主机可以安装仓库提供的磁盘检查 timer。已启用旧版定时器的主机，先运行 `sudo systemctl disable --now dev-workspace-disk-usage.timer`，再安装新单元，避免重复检查。
 
 ```bash
-sudo install -m 0755 scripts/check_disk_usage.sh /usr/local/sbin/dev-workspace-disk-usage-check
-sudo install -m 0644 systemd/dev-workspace-disk-usage.service /etc/systemd/system/
-sudo install -m 0644 systemd/dev-workspace-disk-usage.timer /etc/systemd/system/
+sudo install -m 0755 scripts/check_disk_usage.sh /usr/local/sbin/local-dev-kit-disk-usage-check
+sudo install -m 0644 systemd/local-dev-kit-disk-usage.service /etc/systemd/system/
+sudo install -m 0644 systemd/local-dev-kit-disk-usage.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now dev-workspace-disk-usage.timer
+sudo systemctl enable --now local-dev-kit-disk-usage.timer
 ```
 
 timer 每 5 分钟检查一次根文件系统。使用率达到 `80%` 时，检查单元失败并通过 `logger` 写入 `daemon.err`；可使用以下命令查看：
 
 ```bash
-journalctl -u dev-workspace-disk-usage.service
+journalctl -u local-dev-kit-disk-usage.service
 ```
 
 ## 目录结构
@@ -287,17 +287,20 @@ journalctl -u dev-workspace-disk-usage.service
 ├── scripts/
 │   ├── check_disk_usage.sh
 │   ├── entrypoint.sh
-│   └── vscode/       # VS Code 配置生成、应用及 JSONC 编辑实现
+│   ├── vscode/       # VS Code 配置生成、应用及 JSONC 编辑实现
+│   └── zed/          # Zed 用户设置和项目任务应用
 ├── systemd/
-│   ├── dev-workspace-disk-usage.service
-│   └── dev-workspace-disk-usage.timer
+│   ├── local-dev-kit-disk-usage.service
+│   └── local-dev-kit-disk-usage.timer
 ├── ssh-keys/
 │   └── README.md
 ├── tool-configs/
 │   ├── finder-menu/
 │   ├── gitignore/
+│   ├── ruff/
 │   ├── terminal/
-│   └── vscode/
+│   ├── vscode/
+│   └── zed/
 ├── docs/
 └── infras/
     ├── mongodb/

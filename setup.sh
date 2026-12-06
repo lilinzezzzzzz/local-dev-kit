@@ -40,7 +40,7 @@ cd "$SCRIPT_DIR"
 
 echo ""
 echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}  Python 开发环境一键部署${NC}"
+echo -e "${GREEN}  Local Dev Kit 一键部署${NC}"
 echo -e "${GREEN}========================================${NC}"
 
 if [ ! -f "$SCRIPT_DIR/.env" ]; then

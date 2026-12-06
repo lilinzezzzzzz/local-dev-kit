@@ -1,3 +1,5 @@
+name: local-dev-kit
+
 services:
   python-workspace:
     profiles: ["python-workspace"]  # 仅 Windows 环境需要启动，通过 --profile python-workspace 激活

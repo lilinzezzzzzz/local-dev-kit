@@ -49,7 +49,7 @@ Local Dev Kit 用于搭建本地开发环境、启动常用服务并复用开发
 
 ### 前置条件
 
-1. 安装 Docker / Docker Desktop
+1. 安装 Docker Desktop 或 Docker Engine 和 Compose 插件，确认 `docker compose version` 可运行
 2. 本机已有 SSH 密钥：`~/.ssh/id_rsa` 或 `~/.ssh/id_ed25519`
 
 如果没有密钥，可先执行：
@@ -58,9 +58,11 @@ Local Dev Kit 用于搭建本地开发环境、启动常用服务并复用开发
 ssh-keygen -t rsa -b 4096
 ```
 
-首次部署先创建环境文件，并将其中所有占位值替换为强密码：
+首次部署先克隆仓库，再创建环境文件，并将其中所有占位值替换为强密码。
 
 ```bash
+git clone https://github.com/lilinzezzzzzz/local-dev-kit.git
+cd local-dev-kit
 cp .env.example .env
 ```
 
@@ -87,6 +89,15 @@ chmod +x setup.sh
 ```
 
 ### 启动说明
+
+根目录的 Compose 项目名默认为 `local-dev-kit`。已有部署时，先用 `docker compose ls --all` 确认旧项目名。如果旧项目名为 `dev-workspace`，在原部署目录中执行以下命令，再按下方说明启动新项目。目录原地改名后可直接使用改名后的目录。
+
+```bash
+docker compose -p dev-workspace --profile '*' ps -a
+docker compose -p dev-workspace --profile '*' down
+```
+
+旧部署使用过自定义项目名时，将命令中的 `dev-workspace` 换成实际名称。关闭旧项目时保留卷，避免使用 `-v`。如果本机通过 `COMPOSE_PROJECT_NAME` 或 `compose.override.yaml` 覆盖了旧项目名，启动前把对应设置更新为 `local-dev-kit`。如需从新的 clone 启动，先确认数据库的 bind mount 仍指向已有数据目录。
 
 需要注意，当前仓库里 `python-workspace` 服务被放在 `python-workspace` profile 下：
 

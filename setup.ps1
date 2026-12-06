@@ -31,7 +31,7 @@ Set-Location $ScriptDir
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Green
-Write-Host "  Python 开发环境一键部署" -ForegroundColor Green
+Write-Host "  Local Dev Kit 一键部署" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 
 $envFile = Join-Path $ScriptDir ".env"
@@ -56,7 +56,10 @@ try {
 }
 
 try {
-    $composeVersion = docker-compose --version 2>&1
+    $composeVersion = docker compose version 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        throw "Docker Compose 插件不可用"
+    }
     Write-Success "Docker Compose 已安装: $composeVersion"
 } catch {
     Write-Error "Docker Compose 未安装"
@@ -144,7 +147,7 @@ Write-Step "构建 Docker 镜像 (可能需要几分钟)..."
 
 # 临时允许 stderr 输出，因为 Docker 的进度信息会输出到 stderr
 $ErrorActionPreference = "Continue"
-& docker-compose --profile python-workspace build --no-cache
+docker compose --profile python-workspace build --no-cache
 $buildExitCode = $LASTEXITCODE
 $ErrorActionPreference = "Stop"
 
@@ -161,7 +164,7 @@ Write-Success "Docker 镜像构建完成"
 Write-Step "启动服务..."
 
 $ErrorActionPreference = "Continue"
-& docker-compose --profile python-workspace up -d
+docker compose --profile python-workspace up -d
 $upExitCode = $LASTEXITCODE
 $ErrorActionPreference = "Stop"
 
@@ -179,7 +182,7 @@ Write-Step "等待服务就绪..."
 
 Start-Sleep -Seconds 5
 
-$status = docker-compose --profile python-workspace ps --format json 2>&1 | ConvertFrom-Json
+$status = docker compose --profile python-workspace ps --format json 2>&1 | ConvertFrom-Json
 $allHealthy = $true
 
 foreach ($service in $status) {

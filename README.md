@@ -90,14 +90,7 @@ chmod +x setup.sh
 
 ### 启动说明
 
-根目录的 Compose 项目名默认为 `local-dev-kit`。已有部署时，先用 `docker compose ls --all` 确认旧项目名。如果旧项目名为 `dev-workspace`，在原部署目录中执行以下命令，再按下方说明启动新项目。目录原地改名后可直接使用改名后的目录。
-
-```bash
-docker compose -p dev-workspace --profile '*' ps -a
-docker compose -p dev-workspace --profile '*' down
-```
-
-旧部署使用过自定义项目名时，将命令中的 `dev-workspace` 换成实际名称。关闭旧项目时保留卷，避免使用 `-v`。如果本机通过 `COMPOSE_PROJECT_NAME` 或 `compose.override.yaml` 覆盖了旧项目名，启动前把对应设置更新为 `local-dev-kit`。如需从新的 clone 启动，先确认数据库的 bind mount 仍指向已有数据目录。
+根目录的 Compose 项目名默认为 `local-dev-kit`。
 
 需要注意，当前仓库里 `python-workspace` 服务被放在 `python-workspace` profile 下：
 
@@ -271,7 +264,7 @@ docker logs python-workspace
 
 Milvus、etcd 和 MinIO 的 `json-file` 日志按单文件 `50 MB`、最多 `3` 个文件轮转，并使用 `unless-stopped` 重启策略。宿主机也应在 `/etc/docker/daemon.json` 中配置相同的默认日志上限，避免其他新建容器产生无限增长的日志文件。
 
-Linux 主机可以安装仓库提供的磁盘检查 timer。已启用旧版定时器的主机，先运行 `sudo systemctl disable --now dev-workspace-disk-usage.timer`，再安装新单元，避免重复检查。
+Linux 主机可以安装仓库提供的磁盘检查 timer。
 
 ```bash
 sudo install -m 0755 scripts/check_disk_usage.sh /usr/local/sbin/local-dev-kit-disk-usage-check

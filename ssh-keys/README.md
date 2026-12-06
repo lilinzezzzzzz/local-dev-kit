@@ -128,10 +128,10 @@ cat ./id_ed25519.pub | ssh -p 10022 root@localhost "cat >> ~/.ssh/authorized_key
 
 ```bash
 # 检查容器SSH服务状态
-docker exec python-venv ps aux | grep sshd
+docker exec python-workspace ps aux | grep sshd
 
 # 查看SSH日志
-docker logs python-venv
+docker logs python-workspace
 ```
 
 ### 权限错误

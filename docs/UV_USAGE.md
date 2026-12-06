@@ -114,29 +114,31 @@ uv sync
 
 ## 构建镜像
 
+先按[快速开始](../README.md#快速开始)配置 `.env`，然后在仓库根目录运行以下命令。
+
 ```bash
-# 构建镜像
-docker-compose build
+# 构建开发容器镜像
+docker compose --profile python-workspace build python-workspace
 
 # 或使用 Docker 直接构建
-docker build -t python-uv-env:latest .
+docker build -t python-workspace:latest .
 ```
 
 ## 启动容器
 
 ```bash
-# 启动所有服务
-docker-compose up -d
+# 启动开发容器和默认基础设施
+docker compose --profile python-workspace up -d
 
-# 只启动 python-venv 服务
-docker-compose up -d python-venv
+# 只启动开发容器
+docker compose --profile python-workspace up -d python-workspace
 ```
 
 ## 进入容器
 
 ```bash
-# 使用 docker exec
-docker exec -it python-venv bash
+# 进入开发容器
+docker compose --profile python-workspace exec python-workspace bash
 
 # 或使用 SSH（密码见 .env 的 PYTHON_WORKSPACE_ROOT_PASSWORD）
 ssh root@localhost -p 10022
@@ -154,7 +156,7 @@ ssh root@localhost -p 10022
 
 ```bash
 # 1. 进入容器
-docker exec -it python-venv bash
+docker compose --profile python-workspace exec python-workspace bash
 
 # 2. 创建新项目
 cd /app

@@ -7,15 +7,21 @@ import argparse
 import difflib
 import json
 import os
-import stat
 import sys
-import tempfile
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from jsonc_settings import edit_settings, load_settings, same_value
+from jsonc_settings import (
+    collect_changes,
+    edit_settings,
+    load_settings,
+    read_text,
+    same_value,
+    selected_settings,
+    write_settings,
+)
 
 try:
     import readline
@@ -56,47 +62,6 @@ def user_settings_path() -> Path:
     if not directory.is_absolute():
         raise ValueError("XDG_CONFIG_HOME 必须为绝对路径, 请通过 --target 指定用户设置")
     return directory / "Code/User/settings.json"
-
-
-def read_text(path: Path) -> str:
-    with path.open(encoding="utf-8", newline="") as stream:
-        return stream.read()
-
-
-@dataclass
-class SettingChange:
-    path: tuple[str, ...]
-    exists: bool
-    previous: Any
-    proposed: Any
-
-
-def collect_changes(
-    existing: dict[str, Any],
-    proposed: dict[str, Any],
-    prefix: tuple[str, ...] = (),
-) -> list[SettingChange]:
-    changes = []
-    for key, value in proposed.items():
-        path = (*prefix, key)
-        exists = key in existing
-        if exists and same_value(existing[key], value):
-            continue
-        if isinstance(value, dict) and ((exists and isinstance(existing[key], dict)) or (not exists and value)):
-            changes.extend(collect_changes(existing.get(key, {}), value, path))
-        else:
-            changes.append(SettingChange(path, exists, existing.get(key), value))
-    return changes
-
-
-def selected_settings(existing: dict[str, Any], changes: list[SettingChange]) -> dict[str, Any]:
-    result = deepcopy(existing)
-    for change in changes:
-        parent = result
-        for key in change.path[:-1]:
-            parent = parent.setdefault(key, {})
-        parent[change.path[-1]] = deepcopy(change.proposed)
-    return result
 
 
 def project_directory(root: Path, relative: str) -> Path:
@@ -265,38 +230,6 @@ def project_settings(
     summary.append(f"测试: {framework}; 目录: {', '.join(str(path.relative_to(root)) for path in tests) or '无'}")
     summary.append("源码路径: " + ", ".join(str(path.relative_to(root)) for path in sources))
     return result, explicit, summary
-
-
-def write_settings(
-    target: Path,
-    previous: str | None,
-    content: str,
-    *,
-    expected_location: Path | None = None,
-) -> None:
-    location = expected_location or target.resolve()
-    if target.is_symlink() or target.resolve() != location:
-        raise ValueError("目标为符号链接, 请使用真实文件路径; 项目设置请先人工处理链接")
-    current = read_text(target) if target.exists() else None
-    if current != previous:
-        raise ValueError("目标在预览后发生变化, 未写入, 请重新运行")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else 0o600
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=target.parent, delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(content)
-            stream.flush()
-            os.fsync(stream.fileno())
-        temporary.chmod(mode)
-        current = read_text(target) if target.exists() else None
-        if current != previous or target.is_symlink() or target.resolve() != location:
-            raise ValueError("目标在预览后发生变化, 未写入, 请重新运行")
-        os.replace(temporary, target)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
 
 
 def build_parser() -> argparse.ArgumentParser:

@@ -13,6 +13,7 @@ tool-configs/
 ├── ruff/            # Ruff 规则模板
 ├── terminal/        # Ghostty、Zsh、Starship 等终端环境配置
 ├── vscode/          # VS Code 通用、Python、Go 工作区配置
+├── zed/             # Zed 用户设置和项目任务配置
 └── README.md
 ```
 
@@ -25,6 +26,7 @@ tool-configs/
 | `ruff/` | 将共享 Ruff 规则应用为项目的 `.ruff.toml` | [`ruff/README.md`](ruff/README.md) |
 | `terminal/` | 安装和同步终端、Shell、提示符配置 | [`terminal/README.md`](terminal/README.md) |
 | `vscode/` | 维护 VS Code 通用配置和语言专用配置 | [`vscode/README.md`](vscode/README.md) |
+| `zed/` | 预览和应用 Zed 用户设置及项目任务 | [`zed/README.md`](zed/README.md) |
 
 ## 常用入口
 

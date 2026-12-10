@@ -1,22 +1,21 @@
 #!/bin/bash
-# Ghostty + Zsh + Starship 快速安装脚本
+# Ghostty + tmux + Zsh + Starship 快速安装脚本
 # 适用于 Ubuntu 24.04
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APPLY_SCRIPT="$SCRIPT_DIR/../apply-config.sh"
 CONFIG_DIR="$SCRIPT_DIR/../configs"
-GUI_ENV_SOURCE="$CONFIG_DIR/environment.d/input-method.conf"
-GUI_ENV_DIR="$HOME/.config/environment.d"
-GUI_ENV_TARGET="$GUI_ENV_DIR/input-method.conf"
+
 echo "======================================"
-echo "  Ghostty + Zsh + Starship 安装脚本"
+echo "  Ghostty + tmux + Zsh + Starship 安装脚本"
 echo "======================================"
 
 # 颜色定义
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
 print_status() {
     echo -e "${GREEN}[完成]${NC} $1"
@@ -39,7 +38,7 @@ fi
 echo ""
 echo ">>> 安装基础依赖..."
 sudo apt update
-sudo apt install -y zsh git curl fzf
+sudo apt install -y zsh git curl fzf tmux
 
 # ==================== 2. 安装 Oh My Zsh ====================
 echo ""
@@ -86,7 +85,7 @@ fi
 # ==================== 5. 安装 zoxide ====================
 echo ""
 echo ">>> 安装 zoxide..."
-if command -v zoxide &> /dev/null; then
+if command -v zoxide &> /dev/null || [ -x "$HOME/.local/bin/zoxide" ]; then
     print_status "zoxide 已安装"
 else
     curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
@@ -101,9 +100,12 @@ if command -v ghostty &> /dev/null; then
 else
     echo "从 GitHub 下载 Ghostty deb 包..."
     DEB_URL="https://github.com/mkasberg/ghostty-ubuntu/releases/download/1.3.1-0-ppa2/ghostty_1.3.1-0.ppa2_amd64_24.04.deb"
-    curl -L -o /tmp/ghostty.deb "$DEB_URL"
-    sudo dpkg -i /tmp/ghostty.deb || sudo apt install -f -y
-    rm -f /tmp/ghostty.deb
+    tmp_dir="$(mktemp -d)"
+    trap 'rm -rf "$tmp_dir"' EXIT
+    curl -fL -o "$tmp_dir/ghostty.deb" "$DEB_URL"
+    sudo dpkg -i "$tmp_dir/ghostty.deb" || sudo apt install -f -y
+    rm -rf "$tmp_dir"
+    trap - EXIT
     print_status "Ghostty 安装完成"
 fi
 
@@ -122,45 +124,17 @@ else
     print_status "MesloLGS NF 字体安装完成"
 fi
 
-# ==================== 8. 复制配置文件 ====================
+# ==================== 8. 应用配置文件 ====================
 echo ""
-echo ">>> 复制配置文件..."
-
-# 备份原有配置
-if [ -f "$HOME/.zshrc" ]; then
-    cp "$HOME/.zshrc" "$HOME/.zshrc.backup.$(date +%Y%m%d%H%M%S)"
-    print_status "已备份原 .zshrc"
-fi
-
-# 复制配置
-cp "$CONFIG_DIR/zshrc" "$HOME/.zshrc"
-print_status "已复制 .zshrc"
-
-mkdir -p "$HOME/.config/ghostty"
-cp "$CONFIG_DIR/ghostty.config" "$HOME/.config/ghostty/config"
-print_status "已复制 Ghostty 配置"
-
-mkdir -p "$HOME/.config"
-cp "$CONFIG_DIR/starship.toml" "$HOME/.config/starship.toml"
-print_status "已复制 Starship 配置"
-
-if [ -f "$GUI_ENV_SOURCE" ]; then
-    mkdir -p "$GUI_ENV_DIR"
-    if [ -f "$GUI_ENV_TARGET" ]; then
-        cp "$GUI_ENV_TARGET" "$GUI_ENV_TARGET.backup.$(date +%Y%m%d%H%M%S)"
-        print_status "已备份 GUI 会话输入法环境配置"
-    fi
-    cp "$GUI_ENV_SOURCE" "$GUI_ENV_TARGET"
-    print_status "已复制 GUI 会话输入法环境配置"
-else
-    print_warning "未找到 $GUI_ENV_SOURCE"
-fi
+echo ">>> 应用配置文件..."
+"$APPLY_SCRIPT" --no-prompt
 
 # ==================== 9. 设置默认 Shell ====================
 echo ""
 echo ">>> 设置默认 Shell..."
-if [ "$SHELL" != "$(which zsh)" ]; then
-    chsh -s "$(which zsh)"
+zsh_path="$(command -v zsh)"
+if [ "${SHELL:-}" != "$zsh_path" ]; then
+    chsh -s "$zsh_path"
     print_status "默认 Shell 已设置为 Zsh"
 else
     print_status "默认 Shell 已经是 Zsh"
@@ -173,20 +147,20 @@ echo -e "${GREEN}  安装完成!${NC}"
 echo "======================================"
 echo ""
 echo "后续步骤:"
-echo "  1. 注销并重新登录, 使默认 Shell 生效"
-echo "  2. 打开 Ghostty 终端"
-echo "  3. 在 Ghostty 中优先选择 'MesloLGS NF' 字体, 必要时回退到 'JetBrains Mono'"
-echo "  4. GUI 应用的输入法环境也会在重新登录后生效"
+echo "  1. 注销并重新登录, 使默认 Shell 与 GUI 输入法环境生效"
+echo "  2. 打开 Ghostty 终端 (已默认配置 'MesloLGS NF', 回退 'JetBrains Mono')"
+echo "  3. 运行 'tm' 连接或创建默认 tmux 会话 (默认前缀键 Ctrl-b)"
 echo ""
 echo "已安装组件:"
 echo "  - Ghostty 深色终端配置"
+echo "  - tmux 后台会话保活与分屏配置 (默认前缀 Ctrl-b)"
 echo "  - Zsh + Oh My Zsh + zsh-autosuggestions + zsh-syntax-highlighting"
-echo "  - Starship 低噪声双行提示符"
-echo "  - zoxide (按需启用)"
+echo "  - Starship 低噪声单行提示符"
+echo "  - zoxide (智能目录跳转)"
 echo "  - fzf (模糊搜索)"
 echo ""
 echo "配置同步命令:"
-echo "  从仓库复制到系统: $SCRIPT_DIR/../apply-config.sh"
+echo "  从仓库复制到系统: $APPLY_SCRIPT"
 echo "  从系统同步到仓库: $SCRIPT_DIR/sync-config.sh"
 echo ""
 echo "配置文件目录: $CONFIG_DIR"

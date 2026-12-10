@@ -1,12 +1,14 @@
 #!/bin/bash
-# Ghostty + Zsh + Starship 快速安装脚本
+# Ghostty + tmux + Zsh + Starship 快速安装脚本
 # 适用于 macOS
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APPLY_SCRIPT="$SCRIPT_DIR/../apply-config.sh"
 CONFIG_DIR="$SCRIPT_DIR/../configs"
+
 echo "======================================"
-echo "  Ghostty + Zsh + Starship 安装脚本"
+echo "  Ghostty + tmux + Zsh + Starship 安装脚本"
 echo "           (macOS 版本)"
 echo "======================================"
 
@@ -14,7 +16,7 @@ echo "======================================"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
 print_status() {
     echo -e "${GREEN}[完成]${NC} $1"
@@ -31,7 +33,7 @@ print_error() {
 # 检查是否为 macOS
 if [[ "$(uname)" != "Darwin" ]]; then
     print_error "此脚本仅适用于 macOS"
-    echo "如果你使用的是 Ubuntu, 请运行 install.sh"
+    echo "如果你使用的是 Ubuntu, 请运行 ./scripts/install-ubuntu.sh"
     exit 1
 fi
 
@@ -42,7 +44,7 @@ if ! command -v brew &> /dev/null; then
     echo "正在安装 Homebrew..."
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-    # 安装器会根据架构放到不同路径，安装后立即注入当前 shell 的 PATH。
+    # 安装器会根据架构放到不同路径，安装后立即注入当前 shell 的 PATH
     if [[ -x "/opt/homebrew/bin/brew" ]]; then
         eval "$(/opt/homebrew/bin/brew shellenv)"
     elif [[ -x "/usr/local/bin/brew" ]]; then
@@ -62,7 +64,7 @@ fi
 # ==================== 2. 安装基础依赖 ====================
 echo ""
 echo ">>> 安装基础依赖..."
-brew install git curl fzf
+brew install git curl fzf tmux
 
 # ==================== 3. 安装 Oh My Zsh ====================
 echo ""
@@ -123,7 +125,6 @@ echo ">>> 安装 Ghostty..."
 if [ -d "/Applications/Ghostty.app" ] || command -v ghostty &> /dev/null; then
     print_status "Ghostty 已安装"
 else
-    # Ghostty 可通过 Homebrew Cask 安装
     brew install --cask ghostty
     print_status "Ghostty 安装完成"
 fi
@@ -131,42 +132,23 @@ fi
 # ==================== 8. 安装字体 ====================
 echo ""
 echo ">>> 安装 Nerd 字体..."
-# 通过 Homebrew 安装字体
-if brew list --cask font-meslo-lg-nerd-font &> /dev/null 2>&1; then
+if brew list --cask font-meslo-lg-nerd-font &> /dev/null; then
     print_status "MesloLGS NF 字体已安装"
 else
-    brew tap homebrew/cask-fonts 2>/dev/null || true
     brew install --cask font-meslo-lg-nerd-font
     print_status "MesloLGS NF 字体安装完成"
 fi
 
-# ==================== 9. 复制配置文件 ====================
+# ==================== 9. 应用配置文件 ====================
 echo ""
-echo ">>> 复制配置文件..."
-
-# 备份原有配置
-if [ -f "$HOME/.zshrc" ]; then
-    cp "$HOME/.zshrc" "$HOME/.zshrc.backup.$(date +%Y%m%d%H%M%S)"
-    print_status "已备份原 .zshrc"
-fi
-
-# 复制配置
-cp "$CONFIG_DIR/zshrc" "$HOME/.zshrc"
-print_status "已复制 .zshrc"
-
-mkdir -p "$HOME/.config/ghostty"
-cp "$CONFIG_DIR/ghostty.config" "$HOME/.config/ghostty/config"
-print_status "已复制 Ghostty 配置"
-
-mkdir -p "$HOME/.config"
-cp "$CONFIG_DIR/starship.toml" "$HOME/.config/starship.toml"
-print_status "已复制 Starship 配置"
+echo ">>> 应用配置文件..."
+"$APPLY_SCRIPT" --no-prompt
 
 # ==================== 10. 设置默认 Shell ====================
 echo ""
 echo ">>> 检查默认 Shell..."
 # macOS 自带 Zsh 且默认就是 Zsh (从 Catalina 开始)
-if [ "$SHELL" != "/bin/zsh" ]; then
+if [ "${SHELL:-}" != "/bin/zsh" ]; then
     chsh -s /bin/zsh
     print_status "默认 Shell 已设置为 Zsh"
 else
@@ -181,14 +163,15 @@ echo "======================================"
 echo ""
 echo "后续步骤:"
 echo "  1. 重新打开终端或运行 'source ~/.zshrc'"
-echo "  2. 打开 Ghostty 应用 (在 Applications 中)"
-echo "  3. 在 Ghostty 设置中优先选择 'MesloLGS NF' 字体, 必要时回退到 'JetBrains Mono'"
+echo "  2. 打开 Ghostty 应用 (已默认配置 'MesloLGS NF', 回退 'JetBrains Mono')"
+echo "  3. 运行 'tm' 连接或创建默认 tmux 会话 (默认前缀键 Ctrl-b)"
 echo ""
 echo "已安装组件:"
 echo "  - Ghostty 深色终端配置"
+echo "  - tmux 后台会话保活与分屏配置 (默认前缀 Ctrl-b)"
 echo "  - Zsh + Oh My Zsh + zsh-autosuggestions + zsh-syntax-highlighting"
-echo "  - Starship 低噪声双行提示符"
-echo "  - zoxide (按需启用)"
+echo "  - Starship 低噪声单行提示符"
+echo "  - zoxide (智能目录跳转)"
 echo "  - fzf (模糊搜索)"
 echo ""
 echo "提示: 如果 Homebrew 命令找不到, 请运行:"
@@ -196,7 +179,7 @@ echo '  eval "$(/opt/homebrew/bin/brew shellenv)"  # Apple Silicon'
 echo '  eval "$(/usr/local/bin/brew shellenv)"     # Intel Mac'
 echo ""
 echo "配置同步命令:"
-echo "  从仓库复制到系统: $SCRIPT_DIR/../apply-config.sh"
+echo "  从仓库复制到系统: $APPLY_SCRIPT"
 echo "  从系统同步到仓库: $SCRIPT_DIR/sync-config.sh"
 echo ""
 echo "配置文件目录: $CONFIG_DIR"

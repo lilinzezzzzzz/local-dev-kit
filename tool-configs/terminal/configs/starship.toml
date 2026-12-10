@@ -8,6 +8,7 @@ $directory$cmd_duration $character"""
 right_format = """
 $git_branch$git_status"""
 
+# 以下模块定义了统一配色与格式；默认单行布局仅渲染 format / right_format 中引用的模块，其余可按需加入。
 [username]
 style_user = "bold white"
 style_root = "bold red"
@@ -48,6 +49,7 @@ stashed = "\\$"
 typechanged = "[T$count](bold magenta)"
 up_to_date = ""
 
+# 语言与容器上下文预置样式 (按需将 $python / $nodejs / $golang / $rust / $docker_context 加入 format)
 [python]
 style = "bold green"
 format = " [py $version]($style)"

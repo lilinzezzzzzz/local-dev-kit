@@ -11,7 +11,7 @@ tool-configs/
 ├── finder-menu/     # macOS Finder 右键菜单工具安装与使用
 ├── gitignore/       # Python 项目 .gitignore 模板
 ├── ruff/            # Ruff 规则模板
-├── terminal/        # Ghostty、Zsh、Starship 等终端环境配置
+├── terminal/        # Ghostty、tmux、Zsh、Starship 等终端环境配置
 ├── vscode/          # VS Code 通用、Python、Go 工作区配置
 ├── zed/             # Zed 用户设置和项目任务配置
 └── README.md

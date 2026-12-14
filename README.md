@@ -2,6 +2,8 @@
 
 Local Dev Kit 用于搭建本地开发环境、启动常用服务并复用开发工具配置。
 
+新 Mac 从零配置请先看 [Mac 换机清单](docs/MAC_MIGRATION.md)。克隆仓库和配置终端无需先启动 Docker 服务。
+
 当前仓库重点覆盖三类内容：
 
 - `python-workspace` 开发容器：Debian Bookworm + `uv` + 多版本 Python

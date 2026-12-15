@@ -2,7 +2,7 @@
 
 Local Dev Kit 用于搭建本地开发环境、启动常用服务并复用开发工具配置。
 
-新 Mac 从零配置请先看 [Mac 换机清单](docs/MAC_MIGRATION.md)。克隆仓库和配置终端无需先启动 Docker 服务。
+换机时，旧机按[迁出清单](docs/mac-migration/MAC_MIGRATION_SOURCE.md)准备资料，新机按[迁入清单](docs/mac-migration/MAC_MIGRATION_TARGET.md)从零配置。已安装 Codex 并克隆仓库后，可直接从[新机接手](docs/mac-migration/MAC_MIGRATION_TARGET.md#新机接手)开始，无需先启动 Docker 服务。
 
 当前仓库重点覆盖三类内容：
 

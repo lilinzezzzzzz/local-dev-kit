@@ -11,8 +11,8 @@
     // YAML 和 TOML
     "redhat.vscode-yaml",
     "tamasfe.even-better-toml",
-    // 主题与文件图标
-    "romanrei.material-dark",
-    "pkief.material-icon-theme"
+    // 文件图标与界面图标
+    "pkief.material-icon-theme",
+    "pkief.material-product-icons"
   ]
 }

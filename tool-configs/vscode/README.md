@@ -35,7 +35,7 @@ Python 实现位于仓库的 `scripts/vscode/`：`merge-settings.py` 负责生�
 
 | 位置 | 内容 | 更新方式 |
 | --- | --- | --- |
-| 用户通用默认 | 字体、主题、Git、SCM、终端显示、搜索习惯、通用目录排除、Docker 提示、Stats Bar、缩进颜色、数据文件编辑偏好 | 修改 `common/settings.jsonc` |
+| 用户通用默认 | 字体、主题、图标、Git、SCM、终端显示、搜索习惯、通用目录排除、数据文件编辑偏好 | 修改 `common/settings.jsonc` |
 | 用户 Python 默认 | 环境自动激活、`[python]` 编辑行为、Ruff 统一规则、Pylance 补全与提示、Notebook 偏好 | 修改 `python/settings.jsonc` |
 | 用户 Go 默认 | `[go]` 等语言块、工具选择、gopls 分析与补全、Inlay Hints、Delve 显示和覆盖率偏好 | 修改 `golang/settings.jsonc` |
 | 共享项目覆盖 | `yaml.customTags` 中的 `!reference sequence` | 修改 `common/project-settings.jsonc`；项目不用相应标签时可不保留 |
@@ -298,7 +298,9 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
 | Python | `ms-python.python`、`charliermarsh.ruff`、`ms-python.vscode-pylance` |
 | Go | `golang.go` |
 | 配置文件 | `redhat.vscode-yaml`、`tamasfe.even-better-toml` |
-| 主题与文件图标 | `romanrei.material-dark`、`pkief.material-icon-theme` |
+| 文件图标与界面图标 | `pkief.material-icon-theme`、`pkief.material-product-icons` |
+
+默认使用 VS Code 内置的 Dark Modern 颜色主题。Material Icon Theme 提供文件图标，Material Product Icons 提供界面图标。编辑器和集成终端均首选 Source Code Pro，缺失的字形优先回退到 MesloLGS Nerd Font。字体需在本机另行安装。
 
 用 `code --list-extensions` 查看已安装项。Python 扩展可能额外安装调试器和环境管理扩展，实际数量可以超过 9 个。
 

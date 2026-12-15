@@ -11,7 +11,8 @@ vscode/
 ├── common/
 │   ├── settings.jsonc         # 用户通用默认：界面、Git、终端等
 │   ├── project-settings.jsonc # 项目共享覆盖：原有 YAML 自定义标签
-│   ├── extensions.jsonc       # 团队推荐扩展
+│   ├── extensions.jsonc          # 日常推荐扩展
+│   ├── extensions-optional.jsonc # 按需选用的扩展
 │   └── keybindings.jsonc      # 用户快捷键
 ├── python/
 │   ├── settings.jsonc         # 用户 Python 默认：Ruff、Pylance、编辑体验
@@ -302,6 +303,8 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
 用 `code --list-extensions` 查看已安装项。Python 扩展可能额外安装调试器和环境管理扩展，实际数量可以超过 9 个。
 
 ### 按需安装
+
+[可选清单](common/extensions-optional.jsonc) 单独保留以下 7 个扩展。按项目需要选取 ID，追加到项目 `.vscode/extensions.json` 的 `recommendations` 数组中，保留已有条目并去重。
 
 | 使用场景 | 扩展 ID |
 | --- | --- |

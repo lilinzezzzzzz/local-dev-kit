@@ -1,0 +1,14 @@
+{
+  // 按项目需要选取扩展 ID，合并到项目已有的 recommendations。
+  "recommendations": [
+    // 远程开发与容器
+    "ms-vscode-remote.remote-ssh",
+    "ms-vscode-remote.remote-containers",
+    "ms-azuretools.vscode-containers",
+    "docker.docker",
+    // 接口定义、代码风格与文档
+    "bufbuild.vscode-buf",
+    "editorconfig.editorconfig",
+    "davidanson.vscode-markdownlint"
+  ]
+}

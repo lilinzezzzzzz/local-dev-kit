@@ -289,23 +289,31 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
 
 ## 推荐扩展
 
-`common/extensions.jsonc` 只表达团队推荐，不会自动安装、卸载扩展，也不影响设置继承。当前推荐列表保持不变：
+[默认清单](common/extensions.jsonc) 推荐以下 9 个扩展。应用设置脚本不会安装或卸载扩展，也不会删除用户已有的扩展设置。
 
 | 类别 | 扩展 ID |
 | --- | --- |
 | 界面语言 | `ms-ceintl.vscode-language-pack-zh-hans` |
-| 远程与容器 | `ms-vscode-remote.remote-containers`、`ms-vscode-remote.remote-ssh`、`ms-azuretools.vscode-containers`、`docker.docker` |
 | Python | `ms-python.python`、`charliermarsh.ruff`、`ms-python.vscode-pylance` |
-| 配置文件与接口 | `redhat.vscode-yaml`、`tamasfe.even-better-toml`、`bufbuild.vscode-buf`、`mikestead.dotenv` |
-| 诊断与标记 | `usernamehw.errorlens`、`gruntfuggly.todo-tree` |
-| 编辑辅助 | `oderwat.indent-rainbow`、`editorconfig.editorconfig` |
-| 文档 | `davidanson.vscode-markdownlint`、`tomoki1207.pdf` |
-| 系统状态 | `njzy.stats-bar` |
-| 主题与图标 | `romanrei.material-dark`、`pkief.material-icon-theme`、`pkief.material-product-icons` |
+| Go | `golang.go` |
+| 配置文件 | `redhat.vscode-yaml`、`tamasfe.even-better-toml` |
+| 主题与文件图标 | `romanrei.material-dark`、`pkief.material-icon-theme` |
 
-Go 项目仍需单独安装 `golang.go`。Python 扩展配套的 Debugger 和 Environments 分别负责调试与环境管理；它们不是 Ruff、Pylance 的替代品。内置 Git 继续提供当前行 Blame、提交图、文件时间线、三方合并编辑器和 Worktree 检测，不重新引入已清理的 GitLens 等扩展。
+用 `code --list-extensions` 查看已安装项。Python 扩展可能额外安装调试器和环境管理扩展，实际数量可以超过 9 个。
 
-可用 `code --list-extensions` 查看已安装扩展，在命令面板运行 `Extensions: Show Recommended Extensions` 查看推荐。Docker DX、Container Tools 和 Dev Containers 的职责不同，保留原有组合及 Docker DX Compose 服务关闭的设置。
+### 按需安装
+
+| 使用场景 | 扩展 ID |
+| --- | --- |
+| 连接远程主机 | `ms-vscode-remote.remote-ssh` |
+| 在容器内开发 | `ms-vscode-remote.remote-containers` |
+| 管理容器和镜像 | `ms-azuretools.vscode-containers` |
+| 编辑 Dockerfile、Compose 或 Bake 文件 | `docker.docker` |
+| 使用 Protobuf 和 Buf | `bufbuild.vscode-buf` |
+| 遵循项目的 `.editorconfig` | `editorconfig.editorconfig` |
+| 检查 Markdown 格式 | `davidanson.vscode-markdownlint` |
+
+默认模板使用 YAML 扩展校验 Compose 文件。加装 Docker DX 后，如遇重复提示，可将 `docker.extension.enableComposeLanguageServer` 设为 `false`。需要用 Markdownlint 格式化文档时，在 `[markdown]` 中将 `editor.defaultFormatter` 设为 `DavidAnson.vscode-markdownlint`。
 
 ## 验证
 

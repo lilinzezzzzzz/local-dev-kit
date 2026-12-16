@@ -2,8 +2,8 @@
   // 用户级 Python 默认设置，与 common/settings.jsonc 合并
 
   // 环境激活
-  "python.terminal.activateEnvironment": true, // 工作区终端自动激活环境
-  "python.terminal.activateEnvInCurrentTerminal": true, // 已打开终端也允许激活当前环境
+  "python-envs.terminal.autoActivationType": "command", // 在新终端执行所选环境的激活命令
+  "python.terminal.activateEnvInCurrentTerminal": false, // 保留已有终端的环境
   "python.terminal.shellIntegration.enabled": true, // 启用 Python 终端 shell integration
 
   // Python 编辑体验
@@ -23,63 +23,20 @@
     "editor.wordBasedSuggestions": "off" // Python 更适合依赖语言服务器补全
   },
 
-  // Ruff：保留原有统一规则与规则来源
+  // 使用项目环境中的 Ruff，个人规则优先，项目可补充规则
   "ruff.enable": true,
-  "ruff.nativeServer": "auto", // 优先使用 Rust 原生服务器
-  "ruff.configurationPreference": "editorOnly", // 以编辑器内配置为准
-  "ruff.configuration": {
-    "line-length": 88,
-    "lint": {
-      "preview": true,
-      "select": [
-        "E",
-        "F",
-        "I",
-        "UP",
-        "B",
-        "C4",
-        "SIM",
-        "PLR6301",
-        "PLR1711",
-        "PLR1733",
-        "PLR1714"
-      ],
-      "ignore": [
-        "I001",
-        "E501"
-      ],
-      "flake8-bugbear": {
-        "extend-immutable-calls": [
-          "fastapi.Query",
-          "fastapi.Path",
-          "fastapi.Header",
-          "fastapi.Depends",
-          "fastapi.Body",
-          "fastapi.File"
-        ]
-      }
-    }
-  },
+  "ruff.importStrategy": "fromEnvironment",
+  "ruff.configuration": "~/.config/ruff/ruff.toml",
+  "ruff.configurationPreference": "editorFirst",
 
   // Pylance 补全与提示
   "python.languageServer": "Pylance",
+  "python.analysis.typeCheckingMode": "basic",
   "python.analysis.diagnosticMode": "openFilesOnly", // 仅分析打开的文件，避免大型仓库性能开销
   "python.analysis.importFormat": "absolute", // 自动导入使用绝对导入
   "python.analysis.autoImportCompletions": true, // 启用自动导入补全
   "python.analysis.completeFunctionParens": true, // 补全函数时自动补全括号
   "python.analysis.inlayHints.functionReturnTypes": true, // 显示函数返回值提示
   "python.analysis.inlayHints.variableTypes": false, // 不显示变量类型提示
-  "python.analysis.inlayHints.callArgumentNames": "partial", // 部分显示参数名提示
-  "python.analysis.diagnosticSeverityOverrides": {
-    "reportUnusedImport": "none",
-    "reportUnusedVariable": "none",
-    "reportMissingTypeStubs": "none"
-  }, // 关闭与 Ruff 重复或低价值的 Pylance 诊断
-
-  // Notebook / Jupyter
-  "notebook.formatOnSave.enabled": false,
-  "notebook.codeActionsOnSave": {
-    "notebook.source.fixAll": "explicit",
-    "notebook.source.organizeImports": "explicit"
-  }
+  "python.analysis.inlayHints.callArgumentNames": "partial" // 部分显示参数名提示
 }

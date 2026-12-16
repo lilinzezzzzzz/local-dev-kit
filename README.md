@@ -8,7 +8,7 @@ Local Dev Kit 用于搭建本地开发环境、启动常用服务并复用开发
 
 - `python-workspace` 开发容器：Debian Bookworm + `uv` + 多版本 Python
 - 本地基础设施：Redis、MySQL、Milvus、Attu
-- 开发工具配置：VS Code、Zed、终端、Ruff 和 SSH 密钥说明
+- 开发工具配置：VS Code、终端、Ruff 和 SSH 密钥说明
 
 ## 当前服务
 
@@ -293,8 +293,7 @@ journalctl -u local-dev-kit-disk-usage.service
 ├── scripts/
 │   ├── check_disk_usage.sh
 │   ├── entrypoint.sh
-│   ├── vscode/       # VS Code 配置生成、应用及 JSONC 编辑实现
-│   └── zed/          # Zed 用户设置和项目任务应用
+│   └── vscode/       # VS Code 配置生成、应用及 JSONC 编辑实现
 ├── systemd/
 │   ├── local-dev-kit-disk-usage.service
 │   └── local-dev-kit-disk-usage.timer
@@ -305,8 +304,7 @@ journalctl -u local-dev-kit-disk-usage.service
 │   ├── gitignore/
 │   ├── ruff/
 │   ├── terminal/
-│   ├── vscode/
-│   └── zed/
+│   └── vscode/
 ├── docs/
 └── infras/
     ├── mongodb/
@@ -326,6 +324,8 @@ journalctl -u local-dev-kit-disk-usage.service
 ## 仓库维护脚本的开发环境
 
 本地使用 uv 管理 Python 3.14 环境；`.python-version` 固定本地版本，`pyproject.toml` 保留 Python 3.11+ 的脚本兼容范围。Ruff 和 pytest 是开发依赖，测试内容使用标准库 unittest；pytest 同时支持现有 VS Code 测试配置。
+
+在仓库根目录运行 `uv run --locked ruff check scripts tests` 检查 Python 脚本和测试。[pyproject.toml](pyproject.toml) 通过 `extend` 继承[仓库内的 Ruff 规则](tool-configs/ruff/ruff.toml)，无需配置本机软链接。Ruff 从 `requires-python` 推断最低兼容版本。本项目额外检查未指定规则编号的 `noqa`（`PGH004`）和不再需要的 `noqa`（`RUF100`）。
 
 ```bash
 uv sync --locked

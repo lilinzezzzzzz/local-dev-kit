@@ -2,7 +2,8 @@ line-length = 88
 
 [lint]
 preview = true
-select = ["E", "F", "I", "UP", "B", "C4", "SIM", "PLR6301", "PLR1711", "PLR1733", "PLR1714"]
+explicit-preview-rules = true
+extend-select = ["E", "F", "I", "UP", "B", "C4", "SIM", "PLR6301", "PLR1711", "PLR1733", "PLR1714"]
 ignore = ["I001", "E501"]
 
 [lint.flake8-bugbear]

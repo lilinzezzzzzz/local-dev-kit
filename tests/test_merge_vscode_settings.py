@@ -20,6 +20,45 @@ SPEC.loader.exec_module(settings_merger)
 
 
 class ConfigurationSplitTest(unittest.TestCase):
+    def test_shared_defaults_keep_focus_save_and_builtin_ai_preferences(self) -> None:
+        user = settings_merger.merge_settings(BASE_DIR, "user")
+        self.assertEqual(user["files.autoSave"], "onFocusChange")
+        self.assertTrue(user["chat.disableAIFeatures"])
+        self.assertNotIn("http.proxy", user)
+        self.assertNotIn("http.proxySupport", user)
+        self.assertNotIn("workbench.colorCustomizations", user)
+        for language in ("[json]", "[jsonc]"):
+            self.assertTrue(user[language]["editor.formatOnSave"])
+            self.assertEqual(
+                user[language]["editor.defaultFormatter"],
+                "vscode.json-language-features",
+            )
+
+    def test_worktree_defaults_fetch_without_pruning_and_confirm_commits(self) -> None:
+        user = settings_merger.merge_settings(BASE_DIR, "user")
+        self.assertIs(user["git.autofetch"], True)
+        self.assertFalse(user["git.pruneOnFetch"])
+        self.assertTrue(user["git.confirmSync"])
+        self.assertFalse(user["git.enableSmartCommit"])
+        self.assertFalse(user["git.allowNoVerifyCommit"])
+        self.assertEqual(user["git.branchProtectionPrompt"], "alwaysPrompt")
+        self.assertCountEqual(user["git.branchProtection"], ["main", "master"])
+        self.assertEqual(user["scm.repositories.sortOrder"], "path")
+        self.assertEqual(user["scm.repositories.selectionMode"], "single")
+        self.assertEqual(user["scm.countBadge"], "focused")
+        self.assertEqual(user["scm.providerCountBadge"], "auto")
+
+    def test_search_follows_shared_docs_and_skips_dependencies(self) -> None:
+        user = settings_merger.merge_settings(BASE_DIR, "user")
+        self.assertTrue(user["search.followSymlinks"])
+        self.assertTrue(user["search.useIgnoreFiles"])
+        for pattern in ("**/.spec", "**/docs", "**/docs/issues"):
+            self.assertNotIn(pattern, user["files.exclude"])
+            self.assertNotIn(pattern, user["search.exclude"])
+        for pattern in ("**/node_modules", "**/.venv", "**/venv"):
+            self.assertNotIn(pattern, user["files.exclude"])
+            self.assertTrue(user["search.exclude"][pattern])
+
     def test_user_defaults_keep_python_and_go_editing_preferences(self) -> None:
         user = settings_merger.merge_settings(BASE_DIR, "user")
         self.assertFalse(user["[python]"]["editor.formatOnSave"])
@@ -32,25 +71,62 @@ class ConfigurationSplitTest(unittest.TestCase):
         )
         self.assertTrue(user["[go]"]["editor.formatOnSave"])
         self.assertEqual(user["[go]"]["editor.defaultFormatter"], "golang.go")
-        self.assertTrue(user["ruff.enable"])
-        self.assertEqual(user["ruff.configurationPreference"], "editorOnly")
-        self.assertEqual(user["ruff.configuration"]["line-length"], 88)
-        self.assertEqual(user["ruff.configuration"]["lint"]["ignore"], ["I001", "E501"])
-        self.assertIn(
-            "fastapi.Depends",
-            user["ruff.configuration"]["lint"]["flake8-bugbear"]["extend-immutable-calls"],
-        )
+        self.assertEqual(user["[python]"]["editor.defaultFormatter"], "charliermarsh.ruff")
+        self.assertEqual(user["python-envs.terminal.autoActivationType"], "command")
+        self.assertFalse(user["python.terminal.activateEnvInCurrentTerminal"])
+        self.assertNotIn("python.terminal.activateEnvironment", user)
+        self.assertEqual(user["python.analysis.typeCheckingMode"], "basic")
+        self.assertEqual(user["python.analysis.diagnosticMode"], "openFilesOnly")
+        self.assertNotIn("python.analysis.diagnosticSeverityOverrides", user)
+        self.assertFalse(any(key.startswith("notebook.") for key in user))
 
-    def test_ruff_template_matches_zed_and_vscode_editor_only_rules(self) -> None:
+    def test_ruff_prefers_personal_config_and_keeps_project_settings(self) -> None:
+        user = settings_merger.merge_settings(BASE_DIR, "user")
+        project = settings_merger.merge_settings(BASE_DIR, "project-python")
+        self.assertFalse(any(key.startswith("ruff.") for key in project))
+        for settings in (user, settings_merger.deep_merge(user, project)):
+            self.assertEqual(
+                {key: value for key, value in settings.items() if key.startswith("ruff.")},
+                {
+                    "ruff.enable": True,
+                    "ruff.importStrategy": "fromEnvironment",
+                    "ruff.configuration": "~/.config/ruff/ruff.toml",
+                    "ruff.configurationPreference": "editorFirst",
+                },
+            )
+
+    def test_standalone_ruff_template_keeps_personal_rules(self) -> None:
         with (BASE_DIR.parent / "ruff/ruff.toml").open("rb") as config_file:
             rules = tomllib.load(config_file)
-        vscode = settings_merger.merge_settings(BASE_DIR, "user")
-        zed = settings_merger.parse_jsonc(BASE_DIR.parent / "zed/settings.json")
-        ruff = zed["lsp"]["ruff"]["initialization_options"]["settings"]
-        self.assertEqual(vscode["ruff.configurationPreference"], "editorOnly")
-        self.assertEqual(ruff["configurationPreference"], "editorOnly")
-        self.assertEqual(vscode["ruff.configuration"], rules)
-        self.assertEqual(ruff["configuration"], rules)
+        self.assertEqual(rules["line-length"], 88)
+        self.assertNotIn("target-version", rules)
+        self.assertNotIn("select", rules["lint"])
+        self.assertTrue(rules["lint"]["preview"])
+        self.assertTrue(rules["lint"]["explicit-preview-rules"])
+        self.assertCountEqual(
+            rules["lint"]["extend-select"],
+            ["E", "F", "I", "UP", "B", "C4", "SIM", "PLR6301", "PLR1711", "PLR1733", "PLR1714"],
+        )
+        self.assertEqual(rules["lint"]["ignore"], ["I001", "E501"])
+        self.assertIn("fastapi.Depends", rules["lint"]["flake8-bugbear"]["extend-immutable-calls"])
+
+    def test_go_defaults_use_gopls_and_extension_inlay_hints(self) -> None:
+        user = settings_merger.merge_settings(BASE_DIR, "user")
+        self.assertFalse(user["go.toolsManagement.autoUpdate"])
+        self.assertNotIn("go.toolsGopath", user)
+        self.assertEqual(user["go.formatTool"], "default")
+        self.assertEqual(user["go.lintOnSave"], "off")
+        self.assertNotIn("go.lintTool", user)
+        self.assertNotIn("staticcheck", user["gopls"])
+        self.assertNotIn("ui.inlayhint.hints", user["gopls"])
+        for analyzer in ("useany", "nonewreturns", "undeclaredname"):
+            self.assertNotIn(analyzer, user["gopls"]["analyses"])
+        for hint in ("compositeLiteralFields", "constantValues", "parameterNames", "ignoredError"):
+            self.assertTrue(user[f"go.inlayHints.{hint}"])
+        self.assertEqual(
+            user["go.delveConfig"],
+            {"showGlobalVariables": False, "debugAdapter": "dlv-dap"},
+        )
 
     def test_user_defaults_do_not_impose_project_environment_or_test_layout(self) -> None:
         user = settings_merger.merge_settings(BASE_DIR, "user")
@@ -146,22 +222,13 @@ class ConfigurationSplitTest(unittest.TestCase):
                         }
                         self.assertEqual(matches, expected)
 
-    def test_user_defaults_extend_notebook_and_file_type_settings_across_projects(self) -> None:
+    def test_user_defaults_extend_file_type_settings_across_projects(self) -> None:
         user = settings_merger.merge_settings(BASE_DIR, "user")
         cases = (
             ("python", "[makefile]", {"editor.insertSpaces": False, "editor.tabSize": 4}),
             ("python", "[dockerfile]", {"editor.tabSize": 4, "editor.insertSpaces": True}),
             ("python", "[go]", user["[go]"]),
             ("golang", "[python]", user["[python]"]),
-            ("golang", "notebook.formatOnSave.enabled", False),
-            (
-                "golang",
-                "notebook.codeActionsOnSave",
-                {
-                    "notebook.source.fixAll": "explicit",
-                    "notebook.source.organizeImports": "explicit",
-                },
-            ),
         )
         for language, key, expected in cases:
             with self.subTest(language=language, key=key):
@@ -176,20 +243,13 @@ class ConfigurationSplitTest(unittest.TestCase):
     def test_project_can_override_cross_project_defaults_without_losing_other_values(self) -> None:
         user = settings_merger.merge_settings(BASE_DIR, "user")
         project = {
-            "notebook.formatOnSave.enabled": True,
-            "notebook.codeActionsOnSave": {"notebook.source.fixAll": "never"},
+            "[python]": {"editor.rulers": [100]},
             "[makefile]": {"editor.tabSize": 8},
             "[dockerfile]": {"editor.insertSpaces": False},
         }
         effective = settings_merger.deep_merge(user, project)
-        self.assertTrue(effective["notebook.formatOnSave.enabled"])
-        self.assertEqual(
-            effective["notebook.codeActionsOnSave"],
-            {
-                "notebook.source.fixAll": "never",
-                "notebook.source.organizeImports": "explicit",
-            },
-        )
+        self.assertEqual(effective["[python]"]["editor.rulers"], [100])
+        self.assertFalse(effective["[python]"]["editor.formatOnSave"])
         self.assertEqual(
             effective["[makefile]"],
             {"editor.insertSpaces": False, "editor.tabSize": 8},
@@ -198,7 +258,7 @@ class ConfigurationSplitTest(unittest.TestCase):
             effective["[dockerfile]"],
             {"editor.tabSize": 4, "editor.insertSpaces": False},
         )
-        self.assertFalse(user["notebook.formatOnSave.enabled"])
+        self.assertEqual(user["[python]"]["editor.rulers"], [88, 120])
         self.assertEqual(user["[makefile]"]["editor.tabSize"], 4)
 
     def test_go_overlay_keeps_common_terminal_environment_and_gopls_preferences(self) -> None:
@@ -211,9 +271,10 @@ class ConfigurationSplitTest(unittest.TestCase):
                 {
                     "PYTHONIOENCODING": "utf-8",
                     "PYTHONDONTWRITEBYTECODE": "1",
-                    "GOFLAGS": "-mod=mod",
                 },
             )
+        for key in ("go.lintFlags", "go.lintTool", "go.lintOnSave"):
+            self.assertNotIn(key, project)
         self.assertTrue(effective["gopls"]["completeUnimported"])
         self.assertEqual(effective["gopls"]["buildFlags"], [])
         self.assertEqual(effective["gopls"]["env"], {})

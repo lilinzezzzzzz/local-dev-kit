@@ -10,6 +10,7 @@ import signal
 import subprocess
 import sys
 from collections.abc import Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -223,10 +224,8 @@ def run_git(
         stdout, stderr = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired as error:
         # Git 可能派生 ssh 等子进程，必须终止整个进程组。
-        try:
+        with suppress(ProcessLookupError):
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
         process.communicate()
         raise CommandTimedOutError from error
     return subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr)
@@ -290,7 +289,7 @@ def update_repository(repo: Path, timeout: float) -> RepoResult:
 def print_summary(results: Sequence[RepoResult], *, use_color: bool) -> None:
     """输出汇总统计。"""
 
-    counts = {kind: 0 for kind in ResultKind}
+    counts = dict.fromkeys(ResultKind, 0)
     for result in results:
         counts[result.kind] += 1
 

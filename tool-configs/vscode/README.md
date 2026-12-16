@@ -60,6 +60,10 @@ Python 实现位于仓库的 `scripts/vscode/`：`merge-settings.py` 负责生�
 
 例如，原先只使用 Go 完整配置的项目会新增继承 Notebook 和 Python 默认设置；原先只使用 Python 完整配置的项目会新增继承 Go、Makefile 和 Dockerfile 默认设置。项目需要例外时，应在对应层级覆盖相关选项，迁移时也要验证这些新增生效范围。
 
+### 窗口布局
+
+通用模板将 `workbench.secondarySideBar.defaultVisibility` 设为 `visible`，默认显示辅助侧边栏。
+
 ### 多仓库与工作树
 
 通用模板将 `scm.repositories.selectionMode` 设为 `single`，“更改”列表只显示选中的仓库或工作树。活动栏“源代码管理”图标只统计当前聚焦项的更改（`scm.countBadge` 为 `focused`）。存储库列表中，各仓库和工作树仅在有更改时显示各自的数量（`scm.providerCountBadge` 为 `auto`）。

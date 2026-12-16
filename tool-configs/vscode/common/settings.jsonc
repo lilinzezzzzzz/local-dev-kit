@@ -179,6 +179,7 @@
   "window.density.layout": "compact", // 新版界面使用紧凑布局
   "workbench.experimental.modernUIUppercaseViewHeaders": true, // 新版界面的标题使用大写文字
   "workbench.sideBar.location": "left", // 侧边栏位置
+  "workbench.secondarySideBar.defaultVisibility": "visible", // 默认显示辅助侧边栏
   // -------------------- 资源管理器配置 --------------------
   "explorer.confirmDelete": true, // 删除文件需要确认
   "explorer.confirmDragAndDrop": true, // 拖拽文件需要确认

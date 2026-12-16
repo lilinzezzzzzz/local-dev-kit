@@ -314,12 +314,11 @@ uv run --locked python --version
 ```
 
 - [ ] 按需恢复 mise 的 Node、pnpm、Go 和 Shell 初始化。旧环境同时有 nvm，建议只让一个管理器默认接管 Node。重开终端，用 `type -a node pnpm go` 核对查找顺序，再检查各自版本。具体版本按项目要求确定。
-- [ ] 安装 Zed 和 VS Code，先完成需要的账号同步。对照 Zed 的 `~/.config/zed/` 以及 VS Code 的用户配置、快捷键、扩展和片段，保留模板之外的个人差异。
+- [ ] 安装 VS Code，先完成需要的账号同步。核对用户配置、快捷键、扩展和片段，保留模板之外的个人差异。
 
-下面两条命令预览用户设置，不写编辑器用户配置。VS Code 入口会在仓库内生成被忽略的模板。确认后按 [Zed 说明](../../tool-configs/zed/README.md) 和 [VS Code 说明](../../tool-configs/vscode/README.md) 选择应用范围。预览可能含本机设置，勿公开粘贴。
+下面的命令在仓库内生成 Git 忽略的配置文件并预览差异，不写入 VS Code 用户设置。核对后按 [VS Code 说明](../../tool-configs/vscode/README.md) 选择应用范围。预览可能含本机设置，勿公开粘贴。
 
 ```zsh
-./tool-configs/zed/apply-config.sh user
 ./tool-configs/vscode/apply-config.sh user
 ```
 

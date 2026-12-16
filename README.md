@@ -8,7 +8,7 @@ Local Dev Kit 用于搭建本地开发环境、启动常用服务并复用开发
 
 - `python-workspace` 开发容器：Debian Bookworm + `uv` + 多版本 Python
 - 本地基础设施：Redis、MySQL、Milvus、Attu
-- 开发工具配置：VS Code、Zed、终端、Ruff 和 SSH 密钥说明
+- 开发工具配置：VS Code、终端、Ruff 和 SSH 密钥说明
 
 ## 当前服务
 
@@ -293,8 +293,7 @@ journalctl -u local-dev-kit-disk-usage.service
 ├── scripts/
 │   ├── check_disk_usage.sh
 │   ├── entrypoint.sh
-│   ├── vscode/       # VS Code 配置生成、应用及 JSONC 编辑实现
-│   └── zed/          # Zed 用户设置和项目任务应用
+│   └── vscode/       # VS Code 配置生成、应用及 JSONC 编辑实现
 ├── systemd/
 │   ├── local-dev-kit-disk-usage.service
 │   └── local-dev-kit-disk-usage.timer
@@ -305,8 +304,7 @@ journalctl -u local-dev-kit-disk-usage.service
 │   ├── gitignore/
 │   ├── ruff/
 │   ├── terminal/
-│   ├── vscode/
-│   └── zed/
+│   └── vscode/
 ├── docs/
 └── infras/
     ├── mongodb/

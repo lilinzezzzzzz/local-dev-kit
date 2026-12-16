@@ -7,7 +7,6 @@ import os
 import re
 import stat
 import tempfile
-from collections.abc import Iterable
 from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,7 +21,6 @@ class JsonNode:
     members: dict[str, JsonNode] = field(default_factory=dict)
     key_start: int | None = None
     trailing_comma: bool = False
-    items: list[JsonNode] = field(default_factory=list)
 
 
 def _reject_constant(value: str) -> None:
@@ -82,25 +80,17 @@ class JsoncParser:
     def parse_array(self) -> JsonNode:
         start = self.position
         self.position += 1
-        items = []
-        trailing_comma = False
+        items: list[Any] = []
         self.skip_trivia()
         while self.position < len(self.text) and self.text[self.position] != "]":
-            items.append(self.parse_value())
+            items.append(self.parse_value().value)
             self.skip_trivia()
             if self.text[self.position:self.position + 1] != ",":
                 break
             self.position += 1
             self.skip_trivia()
-            trailing_comma = self.text[self.position:self.position + 1] == "]"
         self.expect("]")
-        return JsonNode(
-            [item.value for item in items],
-            start,
-            self.position,
-            trailing_comma=trailing_comma,
-            items=items,
-        )
+        return JsonNode(items, start, self.position)
 
     def parse_object(self) -> JsonNode:
         start = self.position
@@ -237,8 +227,9 @@ def _render(value: Any, indent: str) -> str:
     return lines[0] + "".join("\n" + indent + line for line in lines[1:])
 
 
-def _child_indent(text: str, node: JsonNode, positions: Iterable[int | None]) -> str:
-    for position in positions:
+def _child_indent(text: str, node: JsonNode) -> str:
+    for child in node.members.values():
+        position = child.key_start
         assert position is not None
         line_start = text.rfind("\n", 0, position) + 1
         if not text[line_start:position].strip():
@@ -249,7 +240,6 @@ def _child_indent(text: str, node: JsonNode, positions: Iterable[int | None]) ->
 def _append_entries(
     text: str,
     node: JsonNode,
-    last: JsonNode | None,
     entries: list[str],
     edits: list[TextEdit],
 ) -> None:
@@ -257,6 +247,7 @@ def _append_entries(
     line_start = text.rfind("\n", 0, close) + 1
     insert = line_start if not text[line_start:close].strip() else close
     leading_comma = ""
+    last = next(reversed(node.members.values()), None)
     if last is not None and not node.trailing_comma:
         if last.end == insert:
             leading_comma = ","
@@ -276,7 +267,7 @@ def _apply_edits(text: str, edits: list[TextEdit]) -> str:
     return text
 
 
-def _fill_empty(text: str, desired: dict[str, Any] | list[Any]) -> str:
+def _fill_empty(text: str, desired: dict[str, Any]) -> str:
     prefix = "\n" if text and not text.endswith("\n") else ""
     content = prefix + json.dumps(desired, ensure_ascii=False, indent=2) + "\n"
     return _apply_edits(text, [(len(text), len(text), content)])
@@ -304,40 +295,15 @@ def edit_settings(text: str, desired: dict[str, Any]) -> str:
         additions = [(key, item) for key, item in value.items() if key not in node.members]
         if not additions:
             return
-        indent = _child_indent(text, node, (child.key_start for child in node.members.values()))
+        indent = _child_indent(text, node)
         entries = [
             indent + json.dumps(key, ensure_ascii=False) + ": " + _render(item, indent)
             for key, item in additions
         ]
-        _append_entries(text, node, next(reversed(node.members.values()), None), entries, edits)
+        _append_entries(text, node, entries, edits)
 
     update(root, desired)
     text = _apply_edits(text, edits)
     if not same_value(load_settings(text), desired):
-        raise ValueError("JSONC 编辑结果校验失败, 未写入")
-    return text
-
-
-def edit_array(text: str, desired: list[Any]) -> str:
-    """按索引替换或追加根数组中的值，保留未编辑的条目。"""
-    root = JsoncParser(text).parse()
-    if root is None:
-        return _fill_empty(text, desired)
-    if not isinstance(root.value, list):
-        raise TypeError("JSONC 根值必须为数组")
-    if len(desired) < len(root.items):
-        raise ValueError("JSONC 数组编辑不支持删除条目")
-    edits: list[TextEdit] = []
-    for index, item in enumerate(root.items):
-        value = desired[index]
-        if not same_value(item.value, value):
-            edits.append((item.start, item.end, _render(value, _indent(text, item.start))))
-    if len(desired) > len(root.items):
-        indent = _child_indent(text, root, (item.start for item in root.items))
-        entries = [indent + _render(value, indent) for value in desired[len(root.items):]]
-        _append_entries(text, root, next(reversed(root.items), None), entries, edits)
-    text = _apply_edits(text, edits)
-    edited = JsoncParser(text).parse()
-    if edited is None or not same_value(edited.value, desired):
         raise ValueError("JSONC 编辑结果校验失败, 未写入")
     return text

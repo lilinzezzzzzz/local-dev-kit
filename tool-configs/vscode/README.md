@@ -36,39 +36,41 @@ Python 实现位于仓库的 `scripts/vscode/`：`merge-settings.py` 负责生�
 | 位置 | 内容 | 更新方式 |
 | --- | --- | --- |
 | 用户通用默认 | 字体、主题、图标、Git、SCM、终端显示、搜索习惯、通用目录排除、数据文件编辑偏好 | 修改 `common/settings.jsonc` |
-| 用户 Python 默认 | 环境自动激活、`[python]` 编辑行为、Ruff 统一规则、Pylance 补全与提示、Notebook 偏好 | 修改 `python/settings.jsonc` |
+| 用户 Python 默认 | 新终端环境激活、`[python]` 编辑行为、Ruff 个人规则优先级、Pylance 类型检查与补全 | 修改 `python/settings.jsonc` |
 | 用户 Go 默认 | `[go]` 等语言块、工具选择、gopls 分析与补全、Inlay Hints、Delve 显示和覆盖率偏好 | 修改 `golang/settings.jsonc` |
 | 共享项目覆盖 | `yaml.customTags` 中的 `!reference sequence` | 修改 `common/project-settings.jsonc`；项目不用相应标签时可不保留 |
 | Python 项目覆盖 | `.env`、分析路径与排除、pytest / unittest 选择、测试目录与参数、文件关联 | 按项目调整 `python/project-settings.jsonc` |
-| Go 项目覆盖 | 构建标记、gopls 环境、Lint / 测试参数、文件关联、目录排除、`GOFLAGS` | 按项目调整 `golang/project-settings.jsonc` |
+| Go 项目覆盖 | 构建标记、gopls 环境、测试参数、文件关联和目录排除 | 按项目调整 `golang/project-settings.jsonc` |
 
 ### 保证范围与跨项目生效
 
-这次拆分保证“原有显式配置值不变”：统一用户默认与对应项目覆盖组合后，原模板中明确设置过的每一项仍保持原值。不升级工具、不修改现有规则内容。原来通用模板中的文件排除与监听排除仍作为个人默认保留，项目可另行覆盖。
+用户设置对所有项目生效。Python 和 Go 的专用编辑设置分别放在 `[python]` 和 `[go]` 等语言块中。同一个项目使用多种语言时，各文件按其语言模式应用设置。
 
-上述保证针对配置拆分。测试保存后的自动发现模式现使用 `${workspaceFolder}/tests/**/*.py`，由 Python 扩展展开为绝对路径，以兼容父路径包含 `.codex` 等隐藏目录的工作区；测试工作目录、pytest 目标目录和运行参数保持不变。
+- Makefile 使用 Tab，显示宽度为 4。Dockerfile 使用 4 个空格缩进。
+- 通用模板中的文件排除与监听排除适用于所有项目，项目可按需覆盖。
+- 用户模板不设置 Notebook 保存动作。Python 项目的保存后测试发现使用包含 `${workspaceFolder}` 的绝对路径模式，兼容父路径包含 `.codex` 等隐藏目录的工作区。
 
-统一用户默认会扩大部分设置的适用范围。原先只存在于某种语言模板中的设置，应用到用户级后也会被其他项目继承；因此，这项保证不等于所有项目迁移后的完整有效配置或运行行为与以前完全相同。
+### 编辑与保存
 
-| 设置 | 统一用户默认中的值 | 应用后的范围 |
-| --- | --- | --- |
-| `notebook.formatOnSave.enabled` | `false` | 所有项目中的 Notebook，不限于 Python 项目 |
-| `notebook.codeActionsOnSave` | 保留原有显式保存时的修复、整理导入动作 | 所有项目中的 Notebook；实际动作取决于相应语言与扩展是否提供支持 |
-| `[makefile]` | Tab 缩进、宽度 4 | 所有项目中被识别为 Makefile 的文件 |
-| `[dockerfile]` | 空格缩进、宽度 4 | 所有项目中被识别为 Dockerfile 的文件 |
-| `[python]`、`[go]` 及对应语言工具设置 | 保留原有语言默认值 | 任意项目中相应语言的文件，不根据项目被称为 Python 或 Go 项目来隔离 |
+- 编辑器失去焦点时自动保存（`files.autoSave` 为 `onFocusChange`）。切换到终端等操作也可能写入文件，触发热重载和语言专属的保存动作。文本默认使用 UTF-8 和 LF，保存时补齐文件末尾换行、清理多余空行，保留行尾空格。
+- 括号和引号按语言规则闭合。补全默认使用插入模式，Enter 键仅在建议会改变文本时接受补全。
+- JSON 和 JSONC 使用内置格式化器，保存时格式化。JSON、JSONC、YAML 和 TOML 的默认缩进宽度为 2。YAML 扩展使用 Compose 规范校验 `compose.yml`、`compose.yaml`、`docker-compose.yml` 和 `docker-compose.yaml`。
 
-例如，原先只使用 Go 完整配置的项目会新增继承 Notebook 和 Python 默认设置；原先只使用 Python 完整配置的项目会新增继承 Go、Makefile 和 Dockerfile 默认设置。项目需要例外时，应在对应层级覆盖相关选项，迁移时也要验证这些新增生效范围。
+### 窗口、搜索与终端
 
-### 窗口布局
-
-通用模板将 `workbench.secondarySideBar.defaultVisibility` 设为 `visible`，默认显示辅助侧边栏。
+- 使用 Dark Modern 原生配色，默认显示辅助侧边栏。关闭单击和快速打开预览，每个编辑器组独立设置 12 个编辑器的上限。
+- 资源管理器保留 `.spec`、`.venv`、`venv` 和 `node_modules`。搜索跟随符号链接，跳过依赖目录、虚拟环境和常见构建产物。搜索仍尊重项目和全局忽略规则，若共享文档未出现在结果中，可临时关闭搜索视图的“使用排除设置和忽略文件”。
+- 集成终端保留会话恢复功能，分屏继承当前目录。各平台的 `terminal.integrated.env.*` 设置 Python 标准流编码为 UTF-8，并关闭字节码文件写入。
 
 ### 多仓库与工作树
 
 通用模板将 `scm.repositories.selectionMode` 设为 `single`，“更改”列表只显示选中的仓库或工作树。活动栏“源代码管理”图标只统计当前聚焦项的更改（`scm.countBadge` 为 `focused`）。存储库列表中，各仓库和工作树仅在有更改时显示各自的数量（`scm.providerCountBadge` 为 `auto`）。
 
 `window.title` 在文件名和工作区名称后追加活动分支名（`${activeRepositoryBranchName}`），方便区分打开了同名目录的窗口。
+
+- 存储库按路径排序，`scm.repositories.visible` 为 `0` 时可拖动分隔线调节面板高度。
+- VS Code 自动从默认远端抓取更新，抓取时不主动清理旧的远程跟踪引用。若 Git 自身配置了 `fetch.prune` 或 `remote.<name>.prune`，仍应核对其行为。
+- 内置 Git 扩展关闭智能提交和跳过钩子的提交选项，同步前询问。向 `main` 或 `master` 提交时额外提示。此提醒仅适用于 VS Code 内置 Git 操作。
 
 ### 用户级与项目级的优先级
 
@@ -84,7 +86,8 @@ Python 实现位于仓库的 `scripts/vscode/`：`merge-settings.py` 负责生�
 - `go.alternateTools.go` 保留原模板的 `~/.local/share/mise/shims/go` 默认值，以保持工具选择；这不是对目标机器的自动探测。机器未使用 mise 时应在实际用户设置中按需调整。
 - 模板不固定 `todo-tree.ripgrep.ripgrep`；本机已有的 Homebrew ripgrep 路径应在合并用户设置时保留。
 - SSH 主机或开发容器可以有独立的远程设置，工具路径应匹配实际运行环境，不应照搬本机绝对路径。
-- `http.proxySupport: "off"`、外部文件直接打开和关闭内置 AI 功能仍是原有个人默认值；本次拆分不重新选择这些策略。
+- 通过 `chat.disableAIFeatures` 关闭内置 AI。模板不指定 `http.proxy` 或 `http.proxySupport`，保留 VS Code 默认代理行为，TUN 分流由本机网络工具管理。模板不更改证书验证。
+- 应用脚本保留模板之外的已有设置。迁移旧版本时，可按需清理旧的 `http.proxySupport: "off"`、颜色覆盖和排除规则，尤其是 `files.exclude` 和 `search.exclude` 中的 `**/.spec`。
 
 ## 生成配置
 
@@ -112,9 +115,11 @@ Python 实现位于仓库的 `scripts/vscode/`：`merge-settings.py` 负责生�
 | `settings-project-python.jsonc` | common 项目覆盖 → Python 项目覆盖 | Python 项目 `.vscode/settings.json` 的起点 |
 | `settings-project-golang.jsonc` | common 项目覆盖 → Go 项目覆盖 | Go 项目 `.vscode/settings.json` 的起点 |
 
-统一用户文件同时包含 Python、Go 默认设置，以及跨项目生效的 Notebook、Makefile、Dockerfile 等偏好，具体范围见“保证范围与跨项目生效”。它不包含项目环境、测试目录和构建条件；这些内容由对应项目覆盖提供。
+统一用户文件同时包含 Python、Go 默认设置，以及跨项目生效的 Makefile、Dockerfile 等偏好，具体范围见“保证范围与跨项目生效”。它不包含项目环境、测试目录和构建条件；这些内容由对应项目覆盖提供。
 
 ## 应用与迁移
+
+应用 Python 用户设置前，先按 [Ruff 说明](../ruff/README.md) 建立 `~/.config/ruff/ruff.toml` 软链接。VS Code 应用脚本只合并设置，不创建该链接。
 
 ### 使用应用脚本
 
@@ -261,17 +266,23 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
       "source.organizeImports.ruff": "never"
     }
   },
-  "ruff.configurationPreference": "editorOnly",
+  "ruff.enable": true,
+  "ruff.importStrategy": "fromEnvironment",
+  "ruff.configuration": "~/.config/ruff/ruff.toml",
+  "ruff.configurationPreference": "editorFirst",
+  "python.analysis.typeCheckingMode": "basic",
   "python.analysis.diagnosticMode": "openFilesOnly"
 }
 ```
 
-- 保留现有 Ruff 规则：行长 88、现有 `select` / `ignore`、FastAPI immutable calls 和 `editorOnly`。该策略以编辑器规则为准，不会因拆分就改成读取项目 TOML；若项目要求以自己的 `pyproject.toml` 或 `ruff.toml` 为准，需要单独决定并在项目中覆盖规则来源。
-- Pylance 继续提供补全和类型分析，保留现有提示及诊断抑制设置，不额外指定 `typeCheckingMode`。
-- 普通 Python 文件保存时仍不自动格式化、修复或整理导入；Notebook 的保存行为仍由原有 `notebook.*` 设置单独控制。
+- Python Environments 扩展在新终端中通过 `command` 激活所选环境。Python 扩展启动时保留已打开终端的环境。切换解释器后可新建终端验证。
+- Ruff 优先使用所选 Python 环境中的可执行文件，找不到时回退到扩展内置版本。VS Code 通过 `editorFirst` 优先采用[个人 Ruff 规则](../ruff/README.md)，并通过 `extend-select` 追加检查，保留项目定义的其他规则。个人行宽为 88，目标 Python 版本由项目决定。终端继续按 Ruff 的原生顺序查找配置。
+- Pylance 使用基础类型检查，只对打开的文件报告诊断。保留自动导入、函数括号补全和行内提示，用户层不统一屏蔽诊断。项目的 Pyright 配置可以调整检查策略。
+- Python 文件保存时不自动格式化、修复或整理导入。需要时手动调用 Ruff。
 - Python 项目覆盖默认开启 pytest、关闭 unittest，使用 `${workspaceFolder}/tests/**/*.py` 在保存测试目录中的 Python 文件后触发重新发现；初始或手动测试发现及运行仍由 `python.testing.cwd` 和 `pytestArgs` 决定，原有参数不变。环境文件仍为 `${workspaceFolder}/.env`。
 - 模板不固定 Python 解释器。通过 `Python: Select Interpreter` 选择项目环境；uv 的建环境和依赖安装通过终端执行，不由模板自动完成。
-- 修改 `ruff.enable` 后，扩展可能提示重启 VS Code。拆分没有切换该值，统一默认中仍为 `true`。
+
+**从旧模板迁移**时，将内嵌的 `ruff.configuration` 对象替换为上述文件路径，将 `editorOnly` 改为 `editorFirst`。工作区级别的同名设置可能覆盖用户设置。应用脚本会保留模板之外的键，请按来源核对已废弃的 `ruff.nativeServer`、旧的 `python.terminal.activateEnvironment`、`python.analysis.diagnosticSeverityOverrides` 和 Notebook 保存动作。
 
 ### FastAPI 调试
 
@@ -291,12 +302,20 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
 
 ## Go 行为与项目差异
 
-- 用户默认保留 Go 工具选择、`goimports` 格式化、gopls 分析与补全、参数提示、覆盖率显示及 Delve 偏好。
-- `[go]` 保存时格式化、显式保存时整理导入，保留原有 Tab 缩进和行宽标记；`[go.mod]`、`[go.sum]`、Makefile 和 Dockerfile 编辑偏好也保留。
-- `go.lintFlags`、`go.testFlags`（`-v`、`-race`）、30 秒超时、测试环境及构建标记移入 Go 项目覆盖，值不变。
-- `gopls.buildFlags` 和 `gopls.env` 移入项目覆盖，其他 gopls 偏好保留在用户默认中。
-- `terminal.integrated.env.*` 中的 `GOFLAGS: "-mod=mod"` 仅在 Go 项目覆盖中；合并时继续保留 common 中的 Python IO 和字节码环境设置。
-- Go 工程文件关联、vendor / bin / dist 等排除及搜索排除按原值保留在项目覆盖中。
+- 通过 mise 的 Go shim 选择工具链，关闭扩展自动升级工具。使用 `go.formatTool: "default"` 让 gopls 格式化 Go 文件，显式保存时整理导入。80、120 列标尺只作视觉参考。
+- gopls 使用默认的 Staticcheck 集合并保留选定的分析器。通过 `go.inlayHints.*` 显示复合字面量字段、常量值、参数名和隐式丢弃的错误。覆盖率显示偏好保持不变，调试使用 `dlv-dap`。
+- 用户设置关闭保存时的额外 Lint，gopls 仍提供诊断。项目模板不预选 Lint 工具或参数。若项目使用 golangci-lint v2 并需要保存时快速检查，可在该项目的 `.vscode/settings.json` 中合并以下设置。
+
+```json
+{
+  "go.lintTool": "golangci-lint-v2",
+  "go.lintOnSave": "package",
+  "go.lintFlags": ["--fast-only"]
+}
+```
+
+- Go 项目模板保留构建参数、gopls 环境、文件关联、目录排除和测试示例（`-v`、`-race`、30 秒超时）。按项目选择测试参数。模板不再设置 `GOFLAGS`，由项目决定模块和 vendor 策略。
+- 迁移旧配置时，核对原有的 `go.lintTool`、`go.lintFlags`（v2 不接受 `--fast`）、终端环境中的 `GOFLAGS=-mod=mod` 和空的 `go.toolsGopath`。检查 `gopls` 中的 `staticcheck`、`ui.inlayhint.hints`、旧分析器 `useany`、`nonewreturns`、`undeclaredname`，以及 `go.delveConfig` 下的 `dlvLoadConfig` 和 `apiVersion`。只移除旧模板遗留且已不需要的设置。
 
 ## 推荐扩展
 
@@ -353,7 +372,7 @@ Go 应用测试覆盖预览、逐项保留、嵌套额外设置保留、重复�
 
 统一入口还覆盖从其他工作目录启动、仓库及项目路径包含空格、参数转发、只生成模式、帮助、缺少 uv、生成失败中止和应用退出状态传递。测试夹具使用独立的实现目录与配置目录。
 
-测试分别验证“源模板显式配置值在合并后不变”和新增用户默认的跨项目继承，不把旧键的值相同当作完整有效配置相同。测试覆盖 Notebook、Makefile、Dockerfile 及另一种语言默认设置的新增继承，也验证项目可以覆盖这些偏好而保留同一对象中的其他默认项。自动发现模式的回归测试展开 `${workspaceFolder}` 后，在普通、带空格及隐藏父目录的临时工作区中执行文件系统 glob，检查测试目录直属、多层嵌套文件的匹配，并验证非 Python 文件、源码文件及其他测试目录不会误匹配；同时覆盖根目录和 `backend/` 两种测试布局。
+测试验证源模板的合并顺序、Ruff 个人规则路径、优先级和追加检查策略、Pylance 类型检查、Go 工具和提示配置，以及 Makefile、Dockerfile 等用户偏好的跨项目继承和局部覆盖。自动发现模式的回归测试展开 `${workspaceFolder}` 后，在普通、带空格及隐藏父目录的临时工作区中执行文件系统 glob，检查测试目录直属、多层嵌套文件的匹配，并验证非 Python 文件、源码文件及其他测试目录不会误匹配；同时覆盖根目录和 `backend/` 两种测试布局。
 
 此外，测试覆盖生成目标、用户与项目边界、嵌套对象和数组覆盖、选择性生成及保护用户/项目文件。这些是配置组合与生成流程的验证；已有项目的实际迁移仍应在目标 VS Code 窗口验证，生成成功不代表项目已应用。
 
@@ -362,4 +381,6 @@ Go 应用测试覆盖预览、逐项保留、嵌套额外设置保留、重复�
 - [VS Code 设置优先级](https://code.visualstudio.com/docs/configure/settings#_settings-precedence)
 - [全局调试配置](https://code.visualstudio.com/docs/debugtest/debugging-configuration#_global-launch-configuration)
 - [Ruff 编辑器设置](https://docs.astral.sh/ruff/editors/settings/)
-- [Go 扩展设置](https://github.com/golang/vscode-go/blob/master/docs/settings.md)
+- [Python 环境管理](https://code.visualstudio.com/docs/python/environments)
+- [Go 扩展设置](https://github.com/golang/vscode-go/wiki/settings)
+- [golangci-lint 命令行参数](https://golangci-lint.run/docs/configuration/cli/)

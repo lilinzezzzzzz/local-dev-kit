@@ -22,7 +22,7 @@ tool-configs/
 | ---- | ---- | -------- |
 | `finder-menu/` | 安装和使用 macOS Finder 右键菜单扩展 | [`finder-menu/README.md`](finder-menu/README.md) |
 | `gitignore/` | 复用 Python 项目的 Git 忽略规则 | [`gitignore/README.md`](gitignore/README.md) |
-| `ruff/` | 将共享 Ruff 规则应用为项目的 `.ruff.toml` | [`ruff/README.md`](ruff/README.md) |
+| `ruff/` | 维护 VS Code 优先采用的个人 Ruff 规则及本机软链接 | [`ruff/README.md`](ruff/README.md) |
 | `terminal/` | 安装和同步终端、Shell、提示符配置 | [`terminal/README.md`](terminal/README.md) |
 | `vscode/` | 维护 VS Code 通用配置和语言专用配置 | [`vscode/README.md`](vscode/README.md) |
 

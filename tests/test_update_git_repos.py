@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 SCRIPT_PATH = Path(__file__).parents[1] / "scripts" / "update_git_repos.py"
 SPEC = importlib.util.spec_from_file_location("update_git_repos", SCRIPT_PATH)
@@ -43,6 +43,20 @@ class UpdateRepositoryTest(unittest.TestCase):
 
         killpg.assert_called_once_with(1234, update_git_repos.signal.SIGKILL)
         self.assertEqual(process.communicate.call_count, 2)
+
+    def test_timeout_reaps_process_if_group_already_exited(self) -> None:
+        process = Mock(pid=1234)
+        timeout = subprocess.TimeoutExpired(["git"], 0.01)
+        process.communicate.side_effect = [timeout, ("", "")]
+        with (
+            patch.object(update_git_repos.subprocess, "Popen", return_value=process),
+            patch.object(update_git_repos.os, "killpg", side_effect=ProcessLookupError),
+            self.assertRaises(update_git_repos.CommandTimedOutError) as caught,
+        ):
+            update_git_repos.run_git(Path("/repo"), "pull", timeout=0.01)
+
+        self.assertIs(caught.exception.__cause__, timeout)
+        self.assertEqual(process.communicate.call_args_list, [call(timeout=0.01), call()])
 
     def test_updates_clean_branch_with_upstream(self) -> None:
         responses = [
@@ -167,6 +181,23 @@ class WorkspaceRootConfigTest(unittest.TestCase):
         self.assertNotIn("[RESULTS]", output_text)
         self.assertNotIn("[UPDATED] /repo", output_text)
         self.assertIn("[SUMMARY] total=1 updated=1 skipped=0 timeout=0", output_text)
+
+    def test_summary_counts_each_result_kind_independently(self) -> None:
+        kinds = update_git_repos.ResultKind
+        results = [
+            update_git_repos.RepoResult(Path(f"/repo-{index}"), kind, "")
+            for index, kind in enumerate(
+                (kinds.MANUAL, kinds.UPDATED, kinds.TIMED_OUT, kinds.MANUAL),
+            )
+        ]
+        output = io.StringIO()
+        with redirect_stdout(output):
+            update_git_repos.print_summary(results, use_color=False)
+
+        self.assertEqual(
+            output.getvalue().strip(),
+            "[SUMMARY] total=4 updated=1 skipped=2 timeout=1",
+        )
 
     def test_loads_absolute_existing_workspace_root(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

@@ -9,3 +9,12 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.17.1",
 ]
+
+[tool.ruff]
+extend = "tool-configs/ruff/ruff.toml"
+
+[tool.ruff.lint]
+extend-select = [
+    "PGH004", # noqa 必须指定规则编号
+    "RUF100", # 检查不再需要的 noqa
+]

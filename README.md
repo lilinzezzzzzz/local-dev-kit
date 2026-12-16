@@ -325,6 +325,8 @@ journalctl -u local-dev-kit-disk-usage.service
 
 本地使用 uv 管理 Python 3.14 环境；`.python-version` 固定本地版本，`pyproject.toml` 保留 Python 3.11+ 的脚本兼容范围。Ruff 和 pytest 是开发依赖，测试内容使用标准库 unittest；pytest 同时支持现有 VS Code 测试配置。
 
+在仓库根目录运行 `uv run --locked ruff check scripts tests` 检查 Python 脚本和测试。[pyproject.toml](pyproject.toml) 通过 `extend` 继承[仓库内的 Ruff 规则](tool-configs/ruff/ruff.toml)，无需配置本机软链接。Ruff 从 `requires-python` 推断最低兼容版本。本项目额外检查未指定规则编号的 `noqa`（`PGH004`）和不再需要的 `noqa`（`RUF100`）。
+
 ```bash
 uv sync --locked
 uv run python -B -m unittest discover -s tests

@@ -117,7 +117,8 @@ class ApplySettingsTest(unittest.TestCase):
         project.mkdir(parents=True)
         return project
 
-    def create(self, path: Path, text: str = "") -> None:
+    @staticmethod
+    def create(path: Path, text: str = "") -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 

@@ -11,7 +11,8 @@ vscode/
 ├── common/
 │   ├── settings.jsonc         # 用户通用默认：界面、Git、终端等
 │   ├── project-settings.jsonc # 项目共享覆盖：原有 YAML 自定义标签
-│   ├── extensions.jsonc       # 团队推荐扩展
+│   ├── extensions.jsonc          # 日常推荐扩展
+│   ├── extensions-optional.jsonc # 按需选用的扩展
 │   └── keybindings.jsonc      # 用户快捷键
 ├── python/
 │   ├── settings.jsonc         # 用户 Python 默认：Ruff、Pylance、编辑体验
@@ -34,7 +35,7 @@ Python 实现位于仓库的 `scripts/vscode/`：`merge-settings.py` 负责生�
 
 | 位置 | 内容 | 更新方式 |
 | --- | --- | --- |
-| 用户通用默认 | 字体、主题、Git、SCM、终端显示、搜索习惯、通用目录排除、Docker 提示、Stats Bar、缩进颜色、数据文件编辑偏好 | 修改 `common/settings.jsonc` |
+| 用户通用默认 | 字体、主题、图标、Git、SCM、终端显示、搜索习惯、通用目录排除、数据文件编辑偏好 | 修改 `common/settings.jsonc` |
 | 用户 Python 默认 | 环境自动激活、`[python]` 编辑行为、Ruff 统一规则、Pylance 补全与提示、Notebook 偏好 | 修改 `python/settings.jsonc` |
 | 用户 Go 默认 | `[go]` 等语言块、工具选择、gopls 分析与补全、Inlay Hints、Delve 显示和覆盖率偏好 | 修改 `golang/settings.jsonc` |
 | 共享项目覆盖 | `yaml.customTags` 中的 `!reference sequence` | 修改 `common/project-settings.jsonc`；项目不用相应标签时可不保留 |
@@ -289,23 +290,35 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
 
 ## 推荐扩展
 
-`common/extensions.jsonc` 只表达团队推荐，不会自动安装、卸载扩展，也不影响设置继承。当前推荐列表保持不变：
+[默认清单](common/extensions.jsonc) 推荐以下 9 个扩展。应用设置脚本不会安装或卸载扩展，也不会删除用户已有的扩展设置。
 
 | 类别 | 扩展 ID |
 | --- | --- |
 | 界面语言 | `ms-ceintl.vscode-language-pack-zh-hans` |
-| 远程与容器 | `ms-vscode-remote.remote-containers`、`ms-vscode-remote.remote-ssh`、`ms-azuretools.vscode-containers`、`docker.docker` |
 | Python | `ms-python.python`、`charliermarsh.ruff`、`ms-python.vscode-pylance` |
-| 配置文件与接口 | `redhat.vscode-yaml`、`tamasfe.even-better-toml`、`bufbuild.vscode-buf`、`mikestead.dotenv` |
-| 诊断与标记 | `usernamehw.errorlens`、`gruntfuggly.todo-tree` |
-| 编辑辅助 | `oderwat.indent-rainbow`、`editorconfig.editorconfig` |
-| 文档 | `davidanson.vscode-markdownlint`、`tomoki1207.pdf` |
-| 系统状态 | `njzy.stats-bar` |
-| 主题与图标 | `romanrei.material-dark`、`pkief.material-icon-theme`、`pkief.material-product-icons` |
+| Go | `golang.go` |
+| 配置文件 | `redhat.vscode-yaml`、`tamasfe.even-better-toml` |
+| 文件图标与界面图标 | `pkief.material-icon-theme`、`pkief.material-product-icons` |
 
-Go 项目仍需单独安装 `golang.go`。Python 扩展配套的 Debugger 和 Environments 分别负责调试与环境管理；它们不是 Ruff、Pylance 的替代品。内置 Git 继续提供当前行 Blame、提交图、文件时间线、三方合并编辑器和 Worktree 检测，不重新引入已清理的 GitLens 等扩展。
+默认使用 VS Code 内置的 Dark Modern 颜色主题。Material Icon Theme 提供文件图标，Material Product Icons 提供界面图标。编辑器和集成终端均首选 Source Code Pro，缺失的字形优先回退到 MesloLGS Nerd Font。字体需在本机另行安装。
 
-可用 `code --list-extensions` 查看已安装扩展，在命令面板运行 `Extensions: Show Recommended Extensions` 查看推荐。Docker DX、Container Tools 和 Dev Containers 的职责不同，保留原有组合及 Docker DX Compose 服务关闭的设置。
+用 `code --list-extensions` 查看已安装项。Python 扩展可能额外安装调试器和环境管理扩展，实际数量可以超过 9 个。
+
+### 按需安装
+
+[可选清单](common/extensions-optional.jsonc) 单独保留以下 7 个扩展。按项目需要选取 ID，追加到项目 `.vscode/extensions.json` 的 `recommendations` 数组中，保留已有条目并去重。
+
+| 使用场景 | 扩展 ID |
+| --- | --- |
+| 连接远程主机 | `ms-vscode-remote.remote-ssh` |
+| 在容器内开发 | `ms-vscode-remote.remote-containers` |
+| 管理容器和镜像 | `ms-azuretools.vscode-containers` |
+| 编辑 Dockerfile、Compose 或 Bake 文件 | `docker.docker` |
+| 使用 Protobuf 和 Buf | `bufbuild.vscode-buf` |
+| 遵循项目的 `.editorconfig` | `editorconfig.editorconfig` |
+| 检查 Markdown 格式 | `davidanson.vscode-markdownlint` |
+
+默认模板使用 YAML 扩展校验 Compose 文件。加装 Docker DX 后，如遇重复提示，可将 `docker.extension.enableComposeLanguageServer` 设为 `false`。需要用 Markdownlint 格式化文档时，在 `[markdown]` 中将 `editor.defaultFormatter` 设为 `DavidAnson.vscode-markdownlint`。
 
 ## 验证
 

@@ -153,8 +153,8 @@
   "editor.suggest.insertMode": "replace", // 补全默认使用替换模式
   "editor.formatOnSaveMode": "file", // 保存时格式化整个文件
   // -------------------- 字体配置（跨平台）--------------------
-  // 字体优先级: Source Code Pro > JetBrains Mono > Fira Code > 系统等宽字体
-  "editor.fontFamily": "'Source Code Pro', 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace",
+  // 首选 Source Code Pro，缺失的图标优先由 MesloLGS Nerd Font 补齐
+  "editor.fontFamily": "'Source Code Pro', 'MesloLGS Nerd Font', 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace",
   "editor.fontSize": 12.5, // 字体大小
   "editor.fontLigatures": false, // 禁用字体连字
   "editor.fontWeight": "400", // 字体粗细
@@ -196,14 +196,11 @@
     ".env": ".env.*, .envrc"
   },
   // -------------------- 主题配置 --------------------
-  "workbench.colorTheme": "Material Dark Theme", // 颜色主题
+  "workbench.colorTheme": "Dark Modern", // 内置颜色主题
   "workbench.iconTheme": "material-icon-theme", // 文件图标主题
-  "workbench.productIconTheme": "material-product-icons", // 产品图标主题
+  "workbench.productIconTheme": "material-product-icons", // 界面图标主题
   // -------------------- 标签页颜色自定义 --------------------
   "workbench.colorCustomizations": {
-    "[Material Dark Theme]": {
-      "editor.background": "#111111"
-    },
     "editor.selectionBackground": "#0e639c", // 编辑器选区背景
     "editor.selectionForeground": "#ffffff", // 编辑器选区文字
     "editor.inactiveSelectionBackground": "#264f7899", // 非焦点编辑器选区背景
@@ -252,7 +249,7 @@
     "PYTHONDONTWRITEBYTECODE": "1"
   },
   "terminal.integrated.fontSize": 12.5, // 终端字体大小
-  "terminal.integrated.fontFamily": "'Source Code Pro', 'JetBrains Mono', 'Fira Code', monospace", // 终端字体族
+  "terminal.integrated.fontFamily": "'Source Code Pro', 'MesloLGS Nerd Font', 'JetBrains Mono', 'Fira Code', monospace", // 终端字体族
   "terminal.integrated.fontWeight": "normal", // 终端字体粗细
   "terminal.integrated.lineHeight": 1.2, // 终端行高
   "terminal.integrated.rightClickBehavior": "default", // 终端右键行为
@@ -315,39 +312,8 @@
   // -------------------- 遥测配置 --------------------
   "redhat.telemetry.enabled": false, // 禁用 RedHat 扩展遥测
   // =============================================================================
-  // 🔌 插件扩展配置
+  // 通用数据文件配置
   // =============================================================================
-  // -------------------- Docker --------------------
-  "docker.extension.enableComposeLanguageServer": false, // 关闭 Docker DX 的 Compose 编辑支持
-  "docker.extension.dockerEngineAvailabilityPrompt": false, // Docker Engine 不可用时不弹出提醒
-  // -------------------- Indent Rainbow 配置 --------------------
-  "indentRainbow.includedLanguages": [], // 为空表示所有语言
-  "indentRainbow.excludedLanguages": [
-    "plaintext" // 禁用纯文本语言
-  ],
-  "indentRainbow.indicatorStyle": "light", // 使用浅色指示器样式
-  "indentRainbow.lightIndicatorStyleLineWidth": 1.5, // 指示器线宽
-  "indentRainbow.colors": [
-    "rgba(255,255,64,0.3)",
-    "rgba(127,255,127,0.3)",
-    "rgba(255,127,255,0.3)",
-    "rgba(79,236,236,0.3)"
-  ],
-  // -------------------- Stats Bar 配置 --------------------
-  "statsBar.enabled": true, // 启用扩展
-  "statsBar.location": "Right", // 位置：Left 或 Right
-  "statsBar.refreshInterval": 1800, // 刷新间隔
-  "statsBar.priority": -1, // 优先级（数值越大越靠左）
-  "statsBar.modules": [ // 启用的模块及顺序
-    "cpuLoad",
-    "memoUsage"
-  ],
-  "statsBar.memoUsage.format": "$$(database) ${used}/${total} ${unit}, ${percent}%",
-  "statsBar.cpuLoad.format": "$(chip) ${percent}%",
-  // -------------------- 通用数据文件配置 --------------------
-  "[markdown]": {
-    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint" // 使用 markdownlint 格式化 Markdown
-  },
   "[json]": {
     "editor.tabSize": 2,
     "editor.formatOnSave": true,

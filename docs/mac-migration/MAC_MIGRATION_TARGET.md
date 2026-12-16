@@ -72,7 +72,7 @@ git --version
 ls -la ~/.ssh
 ```
 
-首次使用时 `~/.ssh` 不存在很正常。给 GitHub 专用密钥取名 `id_ed25519_github`。仓库根目录的 [setup.sh](../../setup.sh) 会将默认名称 `id_rsa`、`id_ed25519` 的私钥和对应公钥复制到仓库目录，专用名称可避开这一步。**若专用私钥或其公钥已经存在，先核实用途，切勿覆盖。**
+首次使用时 `~/.ssh` 不存在很正常。给 GitHub 专用密钥取名 `id_ed25519_github`。**若专用私钥或其公钥已经存在，先核实用途，切勿覆盖。**
 
 - [ ] 按 [GitHub 密钥生成指南](https://docs.github.com/zh/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent)在新机单独生成密钥，设置口令。下面用设备标签作注释，并将口令加入 macOS 钥匙串。
 
@@ -283,7 +283,7 @@ test "${migration_dest:?请先预览}" = "$batch/files" &&
 
 ## 6. 终端与开发工具链
 
-后续命令均从 `~/Tools/local-dev-kit` 执行。**先不要运行根目录的 `setup.sh`**，它用于准备密钥并启动容器服务。只有 GitHub 专用密钥时，脚本的默认密钥检查不会通过。不要为通过检查而复制或重命名 GitHub 私钥。终端安装独立于 Docker、项目代码和数据库。
+后续命令均从 `~/Tools/local-dev-kit` 执行。**安装终端工具无需运行根目录的 [setup.sh](../../setup.sh)**。该脚本用于启动 Docker 基础设施，不读取或复制 SSH 密钥。
 
 - [ ] 按 [Homebrew 官网](https://brew.sh/zh-cn/) 安装，按安装器的 Next steps 配置 `~/.zprofile`。重新打开终端，确认 `uname -m` 为 `arm64`，`brew --prefix` 为 `/opt/homebrew`。
 - [ ] 阅读[终端安装脚本](../../tool-configs/terminal/scripts/install-macos.sh)。它会联网安装依赖和 Oh My Zsh，自动应用终端模板，必要时更改默认 Shell。已有自定义文件时先比较差异，避免覆盖。

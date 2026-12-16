@@ -119,8 +119,6 @@ if ($copiedCount -eq 0) {
     Write-ColorOutput Yellow "提示:"
     Write-Output "  1. 这些密钥文件已被 .gitignore 排除，不会提交到Git"
     Write-Output "  2. 私钥文件包含敏感信息，请妥善保管"
-    Write-Output "  3. 可以使用以下命令连接到容器:"
-    Write-Output "     ssh -i `"$ScriptDir\id_ed25519`" root@localhost -p 10022"
 }
 
 Write-Output ""

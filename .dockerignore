@@ -1,7 +1,4 @@
 *
-!Dockerfile
-!scripts/
-!scripts/entrypoint.sh
 
 # Keep private migration notes out even if the allowlist changes.
 .migration/

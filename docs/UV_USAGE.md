@@ -1,11 +1,6 @@
 # UV 多版本 Python 管理指南
 
-## 已安装的 Python 版本
-
-镜像中已预装以下 Python 版本（通过 uv 管理）：
-- Python 3.11.10
-- Python 3.12.9（默认版本）
-- Python 3.13（最新稳定版）
+在本机安装 `uv` 后，在目标项目目录中执行命令。各项目独立选择 Python 版本。维护本仓库时，请遵循[仓库维护脚本的开发环境](../README.md#仓库维护脚本的开发环境)，无需修改 `.python-version`。
 
 ## 常用命令
 
@@ -105,45 +100,6 @@ uv pip compile requirements.txt -o requirements.lock
 uv sync
 ```
 
-## 环境变量说明
-
-镜像中已配置的 uv 环境变量：
-- `UV_PYTHON_INSTALL_DIR=/opt/python` - Python 安装目录
-- `UV_PYTHON_PREFERENCE=only-managed` - 只使用 uv 管理的 Python
-- `UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple` - 使用阿里云镜像源
-
-## 构建镜像
-
-先按[快速开始](../README.md#快速开始)配置 `.env`，然后在仓库根目录运行以下命令。
-
-```bash
-# 构建开发容器镜像
-docker compose --profile python-workspace build python-workspace
-
-# 或使用 Docker 直接构建
-docker build -t python-workspace:latest .
-```
-
-## 启动容器
-
-```bash
-# 启动开发容器和默认基础设施
-docker compose --profile python-workspace up -d
-
-# 只启动开发容器
-docker compose --profile python-workspace up -d python-workspace
-```
-
-## 进入容器
-
-```bash
-# 进入开发容器
-docker compose --profile python-workspace exec python-workspace bash
-
-# 或使用 SSH（密码见 .env 的 PYTHON_WORKSPACE_ROOT_PASSWORD）
-ssh root@localhost -p 10022
-```
-
 ## 最佳实践
 
 1. **使用 `uv run`** - 无需手动激活虚拟环境
@@ -151,28 +107,6 @@ ssh root@localhost -p 10022
 3. **使用 `uv sync`** - 自动同步环境和依赖
 4. **版本固定** - 在项目目录使用 `uv python pin` 固定版本
 5. **依赖锁定** - uv 自动生成 `uv.lock` 确保环境一致
-
-## 示例工作流
-
-```bash
-# 1. 进入容器
-docker compose --profile python-workspace exec python-workspace bash
-
-# 2. 创建新项目
-cd /app
-uv init my-api --python 3.12.9
-
-# 3. 添加依赖
-cd my-api
-uv add fastapi uvicorn
-
-# 4. 运行项目
-uv run uvicorn main:app --reload
-
-# 5. 如需切换 Python 版本
-uv python pin 3.11.10
-uv sync  # 重新同步环境
-```
 
 ## 故障排查
 

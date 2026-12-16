@@ -89,8 +89,6 @@ else
     echo -e "${YELLOW}提示:${NC}"
     echo "  1. 这些密钥文件已被 .gitignore 排除，不会提交到Git"
     echo "  2. 私钥文件包含敏感信息，请妥善保管"
-    echo "  3. 可以使用以下命令连接到容器:"
-    echo "     ssh -i $SCRIPT_DIR/id_ed25519 root@localhost -p 10022"
 fi
 
 echo ""

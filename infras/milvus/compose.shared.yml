@@ -1,0 +1,5 @@
+# 仅在需要通过现有 common-network 访问服务时叠加使用。
+networks:
+  default:
+    name: common-network
+    external: true

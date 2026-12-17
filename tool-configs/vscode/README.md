@@ -104,19 +104,19 @@ Go 项目需要在保存时额外检查代码，可参考 [golangci-lint v2 配�
 
 ## 推荐扩展
 
-[默认清单](common/extensions.jsonc) 推荐以下 9 个扩展。应用设置脚本不会安装或卸载扩展，也不会删除用户已有的扩展设置。
+[默认清单](common/extensions.jsonc) 推荐以下 11 个扩展。应用设置脚本不会安装或卸载扩展，也不会删除用户已有的扩展设置。
 
 | 类别 | 扩展 ID |
 | --- | --- |
 | 界面语言 | `ms-ceintl.vscode-language-pack-zh-hans` |
-| Python | `ms-python.python`、`charliermarsh.ruff`、`ms-python.vscode-pylance` |
+| Python | `ms-python.python`、`charliermarsh.ruff`、`ms-python.vscode-pylance`、`ms-python.vscode-python-envs`、`ms-python.debugpy` |
 | Go | `golang.go` |
 | 配置文件 | `redhat.vscode-yaml`、`tamasfe.even-better-toml` |
 | 文件图标与界面图标 | `pkief.material-icon-theme`、`pkief.material-product-icons` |
 
 默认使用 VS Code 内置的 Dark Modern 颜色主题。Material Icon Theme 提供文件图标，Material Product Icons 提供界面图标。编辑器和集成终端均首选 Source Code Pro，缺失的字形优先回退到 MesloLGS Nerd Font。字体需在本机另行安装。
 
-用 `code --list-extensions` 查看已安装项。Python 扩展可能额外安装调试器和环境管理扩展，实际数量可以超过 9 个。
+安装 [Python 扩展](https://marketplace.visualstudio.com/items?itemName=ms-python.python) 时，VS Code 默认会一并安装 Pylance、Python Environments 和 Python Debugger。这三个扩展已计入上述 11 个推荐项。用 `code --list-extensions` 查看已安装项。
 
 ### 按需安装
 

@@ -2,10 +2,12 @@
   "recommendations": [
     // 简体中文
     "ms-ceintl.vscode-language-pack-zh-hans",
-    // Python、代码检查与类型提示
+    // Python、代码检查、类型提示、环境管理与调试
     "ms-python.python",
     "charliermarsh.ruff",
     "ms-python.vscode-pylance",
+    "ms-python.vscode-python-envs",
+    "ms-python.debugpy",
     // Go
     "golang.go",
     // YAML 和 TOML

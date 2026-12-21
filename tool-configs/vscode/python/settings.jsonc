@@ -26,6 +26,10 @@
   // 使用项目环境中的 Ruff，个人规则优先，项目可补充规则
   "ruff.enable": true,
   "ruff.importStrategy": "fromEnvironment",
+  "ruff.path": [
+    "${workspaceFolder}/.venv/bin/ruff",
+    "${workspaceFolder}/backend/.venv/bin/ruff"
+  ],
   "ruff.configuration": "~/.config/ruff/ruff.toml",
   "ruff.configurationPreference": "editorFirst",
 

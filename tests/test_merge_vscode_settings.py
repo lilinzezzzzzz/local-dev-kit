@@ -90,6 +90,10 @@ class ConfigurationSplitTest(unittest.TestCase):
                 {
                     "ruff.enable": True,
                     "ruff.importStrategy": "fromEnvironment",
+                    "ruff.path": [
+                        "${workspaceFolder}/.venv/bin/ruff",
+                        "${workspaceFolder}/backend/.venv/bin/ruff",
+                    ],
                     "ruff.configuration": "~/.config/ruff/ruff.toml",
                     "ruff.configurationPreference": "editorFirst",
                 },

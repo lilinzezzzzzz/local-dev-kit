@@ -113,7 +113,7 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
 [用户模板](python/settings.jsonc) 决定编辑体验，[项目模板](python/project-settings.jsonc) 提供可调整的初始建议。手动合并时查看源模板的行尾注释，生成文件不包含这些注释。
 
 - Python Environments 扩展在新终端中通过 `command` 激活所选环境。Python 扩展启动时保留已打开终端的环境。切换解释器后可新建终端验证。
-- Ruff 的 `importStrategy` 为 `fromEnvironment`，优先使用所选 Python 环境中的可执行文件，找不到时回退到扩展内置版本。VS Code 通过 `editorFirst` 优先采用[个人 Ruff 规则](../ruff/README.md)，通过 `extend-select` 追加检查。个人行宽为 88，目标 Python 版本由项目决定。终端继续按 Ruff 的原生顺序查找配置。
+- 在受信任的工作区，`ruff.path` 依次查找工作区根目录下的 `.venv/bin/ruff` 和 `backend/.venv/bin/ruff`。两者都不存在时，`fromEnvironment` 继续查找所选 Python 环境和 `PATH`，最后回退到扩展内置版本。VS Code 通过 `editorFirst` 优先采用[个人 Ruff 规则](../ruff/README.md)，通过 `extend-select` 追加检查。个人行宽为 88，目标 Python 版本由项目决定。终端继续按 Ruff 的原生顺序查找配置。
 - Pylance 使用基础类型检查（`python.analysis.typeCheckingMode` 为 `basic`），只对打开的文件报告诊断（`python.analysis.diagnosticMode` 为 `openFilesOnly`）。保留自动导入、函数括号补全和行内提示。项目的 Pyright 配置可以调整检查策略。
 - Python 的默认格式化器为 `charliermarsh.ruff`。保存时关闭自动格式化，`source.fixAll.ruff` 和 `source.organizeImports.ruff` 均为 `never`。需要时手动调用 Ruff。
 

@@ -58,8 +58,14 @@
 - `go.alternateTools.go` 固定为 `~/.local/share/mise/shims/go`，不会自动探测本机工具链。未使用 mise 时，在实际用户设置中按需调整。
 - 模板不固定 `todo-tree.ripgrep.ripgrep`。本机已有的 Homebrew ripgrep 路径应在合并用户设置时保留。
 - SSH 主机或开发容器可以有独立的远程设置，工具路径应匹配实际运行环境，不应照搬本机绝对路径。
-- 通过 `chat.disableAIFeatures` 关闭内置 AI。模板不指定 `http.proxy` 或 `http.proxySupport`，保留 VS Code 默认代理行为，TUN 分流由本机网络工具管理。模板不更改证书验证。
+- 模板不指定 `http.proxy` 或 `http.proxySupport`，保留 VS Code 默认代理行为，TUN 分流由本机网络工具管理。模板不更改证书验证。
 - 应用脚本保留模板之外的已有设置。迁移旧版本时，可按需清理旧的 `http.proxySupport: "off"`、颜色覆盖和排除规则，尤其是 `files.exclude` 和 `search.exclude` 中的 `**/.spec`。
+
+## 内置扩展禁用范围
+
+[通用设置](common/settings.jsonc)通过 `chat.disableAIFeatures` 关闭内置 AI 功能，通过 `chat.agent.enabled` 关闭聊天的 Agent 模式。VS Code 1.151.1 中，JS/TS 聊天扩展仍会在启动完成后激活。为避免这次加载，按[禁用清单](common/extensions-disabled.jsonc)单独管理它，保留提供补全、跳转和类型检查的 `vscode.typescript-language-features`。禁用聊天扩展不会阻止 Agent Host 启动。
+
+清单中的 `disabled` 仅约束目标 Profile 的全局禁用状态。移除条目只解除管理要求，不自动启用扩展。工作区覆盖另行核对。使用[扩展视图持久禁用](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#disable-an-extension)，操作见[恢复步骤](README.md#恢复内置扩展禁用状态)。`code --disable-extension` 只对新窗口临时生效。
 
 ## 脚本如何处理配置
 

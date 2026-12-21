@@ -1,0 +1,6 @@
+{
+  "disabled": [
+    // 不使用 Copilot 的 JS/TS 聊天功能，避免该扩展在启动后自动激活。
+    "TypeScriptTeam.jsts-chat-features"
+  ]
+}

@@ -6,6 +6,11 @@ explicit-preview-rules = true
 extend-select = ["E", "F", "I", "UP", "B", "C4", "SIM", "PLR6301", "PLR1711", "PLR1733", "PLR1714"]
 ignore = ["I001", "E501"]
 
+[lint.per-file-ignores]
+"**/tests/**/*.py" = ["PLR6301"]
+"**/test_*.py" = ["PLR6301"]
+"**/*_test.py" = ["PLR6301"]
+
 [lint.flake8-bugbear]
 extend-immutable-calls = [
     "fastapi.Query",

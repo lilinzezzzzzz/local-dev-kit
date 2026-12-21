@@ -114,7 +114,7 @@ macOS 配置中的 `alt` 对应键盘上的 **Option（⌥）** 键。VS Code �
 
 - Python Environments 扩展在新终端中通过 `command` 激活所选环境。Python 扩展启动时保留已打开终端的环境。切换解释器后可新建终端验证。
 - 在受信任的工作区，`ruff.path` 依次查找工作区根目录下的 `.venv/bin/ruff` 和 `backend/.venv/bin/ruff`。两者都不存在时，`fromEnvironment` 继续查找所选 Python 环境和 `PATH`，最后回退到扩展内置版本。VS Code 通过 `editorFirst` 优先采用[个人 Ruff 规则](../ruff/README.md)，通过 `extend-select` 追加检查。个人行宽为 88，目标 Python 版本由项目决定。终端继续按 Ruff 的原生顺序查找配置。
-- Pylance 使用基础类型检查（`python.analysis.typeCheckingMode` 为 `basic`），只对打开的文件报告诊断（`python.analysis.diagnosticMode` 为 `openFilesOnly`）。保留自动导入、函数括号补全和行内提示。项目的 Pyright 配置可以调整检查策略。
+- Pylance 使用基础类型检查（`python.analysis.typeCheckingMode` 为 `basic`），只对打开的文件报告诊断（`python.analysis.diagnosticMode` 为 `openFilesOnly`）。用户级模板在内置排除基础上显式追加 `python.analysis.exclude`（覆盖常见虚拟环境、依赖、构建产物、缓存及 `.git`；项目级 `python.analysis.exclude` 会整体替换该数组），将 `python.analysis.userFileIndexingLimit` 限制为 `500` 并关闭 `python.analysis.autoImportCompletions`（与 Pylance 默认一致），保留 `python.analysis.indexing`（用于添加导入快捷修复与工作区符号）、函数括号补全和行内提示。若大型项目因第三方库索引仍占用较高内存，可在用户或项目级将 `python.analysis.indexing` 设为 `false`。项目的 Pyright 配置可以调整检查策略。
 - Python 的默认格式化器为 `charliermarsh.ruff`。保存时关闭自动格式化，`source.fixAll.ruff` 和 `source.organizeImports.ruff` 均为 `never`。需要时手动调用 Ruff。
 
 项目模板默认开启 pytest、关闭 unittest，并以 `${workspaceFolder}/.env` 为环境文件。应用脚本会根据下列规则调整建议。模板未固定解释器，仍可通过 `Python: Select Interpreter` 选择项目环境。虚拟环境和依赖由项目自行管理。

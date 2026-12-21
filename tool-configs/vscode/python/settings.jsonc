@@ -37,8 +37,19 @@
   "python.languageServer": "Pylance",
   "python.analysis.typeCheckingMode": "basic",
   "python.analysis.diagnosticMode": "openFilesOnly", // 仅分析打开的文件，避免大型仓库性能开销
+  "python.analysis.exclude": [ // 用户级默认排除范围（在 Pylance 内置排除基础上追加，项目级会整体替换此数组）
+    "**/.venv/**",
+    "**/venv/**",
+    "**/node_modules/**",
+    "**/__pycache__/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.git/**"
+  ],
+  "python.analysis.indexing": true, // 保留索引以支持添加导入快捷修复和工作区符号
+  "python.analysis.userFileIndexingLimit": 500, // 限制用户文件索引上限（默认 2000），降低大仓库内存占用
   "python.analysis.importFormat": "absolute", // 自动导入使用绝对导入
-  "python.analysis.autoImportCompletions": true, // 启用自动导入补全
+  "python.analysis.autoImportCompletions": false, // 关闭自动导入补全（与 Pylance 默认一致），减少补全与索引开销
   "python.analysis.completeFunctionParens": true, // 补全函数时自动补全括号
   "python.analysis.inlayHints.functionReturnTypes": true, // 显示函数返回值提示
   "python.analysis.inlayHints.variableTypes": false, // 不显示变量类型提示

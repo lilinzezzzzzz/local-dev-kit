@@ -4,9 +4,9 @@
 
 ## 按需检查配置
 
-用户要求检查时执行以下四项。只在对话里报告，不创建定时任务、脚本或本机状态文件，不安装或升级扩展，不改写模板、生成文件及目标设置。修复、应用和清理分开处理，检查请求本身不授权这些操作。
+用户要求检查时执行以下四项。只在对话里报告，不创建定时任务、脚本或本机状态文件，不安装、升级、启用或禁用扩展，不改写模板、生成文件及目标设置。修复、应用和清理分开处理，检查请求本身不授权这些操作。
 
-默认检查本目录的源模板和本机 VS Code 稳定版默认 Profile 的 `settings.json`。明确目标后才检查其他 Profile、远程环境或项目。区分目标文件中的显式值与窗口实际生效值。如果只读到文件，说明未验证运行效果。
+默认检查本目录的源模板和本机 VS Code 稳定版默认 Profile 的 `settings.json` 和内置扩展禁用状态。明确目标后才检查其他 Profile、远程环境或项目。区分目标文件中的显式值与窗口实际生效值。如果只读到文件，说明未验证运行效果。
 
 ### 1. 核对版本和有效性
 
@@ -27,6 +27,12 @@
 | 模板移除旧项 | 转入迁移审查，先核实归属 |
 
 首次检查、换 Profile 或缺少可信基线时，只做两方比较。单列本机独有项和模板独有项，考虑平台、远程环境和项目差异。Git 旧版本、生成文件和上次检查摘要只能提供线索，不能证明用户接受过某项设置。
+
+#### 核对内置扩展禁用状态
+
+- 读取[禁用清单](common/extensions-disabled.jsonc)的 `disabled` 数组，按 `publisher.name` 忽略大小写比较。核对目标版本随包扩展的清单或扩展视图，单独报告确认不存在的 ID。`code --list-extensions` 不能证明内置扩展的启用状态。
+- 在目标 Profile 的扩展视图核实全局状态。也可只读查询对应的存储。macOS 稳定版默认数据目录的默认 Profile 可用 `sqlite3 -readonly "$HOME/Library/Application Support/Code/User/globalStorage/state.vscdb" "SELECT value FROM ItemTable WHERE key='extensionsIdentifiers/disabled';"`，仅提取返回数组内的 `id`。这是内部实现，禁止写库。其他 Profile 不套用该路径。目标不明、缺行、结构变化或读取失败时，改查界面，仍无证据则标为「无法确认」。
+- 对存在的条目区分「已禁用」「待禁用」。单列本机额外禁用项并保留，包含已从清单移除的项。工作区禁用不能代替全局禁用。需要核实运行情况时，检查同一窗口当前会话的扩展宿主激活日志。已禁用但有激活记录时，复核禁用时间、宿主重启和工作区覆盖。无激活记录不能证明已禁用。
 
 ### 3. 审查旧配置迁移
 
@@ -57,9 +63,9 @@
 | 用户快捷键和项目调试入口 | [快捷键](common/keybindings.jsonc)、[Python 调试](python/launch.jsonc) |
 
 - 保留 JSONC 分类标题和中文注释。使用支持注释的解析方式，避免用严格 JSON 解析器直接检查源模板。
-- 修改源模板后重新生成。`settings-user.jsonc`、`settings-project-python.jsonc` 和 `settings-project-golang.jsonc` 由 Git 忽略，不手改、不强制提交。生成文件仅保留标题、来源和格式化后的正文。
+- 修改设置源模板后重新生成。扩展清单不参与设置生成。`settings-user.jsonc`、`settings-project-python.jsonc` 和 `settings-project-golang.jsonc` 由 Git 忽略，不手改、不强制提交。生成文件仅保留标题、来源和格式化后的正文。
 - 不把凭证、本机私有配置或个人绝对路径写入模板。修改模板时不要顺带应用到本机或其他项目。
-- 区分[日常推荐](common/extensions.jsonc)和[按需安装](common/extensions-optional.jsonc)。按项目选用的扩展保留在可选清单中。调整清单时核对扩展 ID、重复项及使用场景。
+- 区分[日常推荐](common/extensions.jsonc)和[按需安装](common/extensions-optional.jsonc)。按项目选用的扩展保留在可选清单中。[内置扩展禁用清单](common/extensions-disabled.jsonc)独立维护。核对三份清单的 ID、重复项、推荐与禁用冲突及使用场景。
 
 ## 维护生成和应用流程
 

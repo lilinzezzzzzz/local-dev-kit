@@ -146,6 +146,9 @@
   "editor.wordWrapColumn": 120, // 换行列宽
   "editor.suggest.insertMode": "insert", // 补全时保留光标后的字符
   "editor.formatOnSaveMode": "file", // 保存时格式化整个文件
+  // JavaScript 与 TypeScript 共用单个完整语言服务，类型声明由项目依赖提供。
+  "js/ts.tsserver.useSyntaxServer": "never",
+  "js/ts.tsserver.automaticTypeAcquisition.enabled": false,
   // -------------------- 字体配置（跨平台）--------------------
   // 首选 Source Code Pro，缺失的图标优先由 MesloLGS Nerd Font 补齐
   "editor.fontFamily": "'Source Code Pro', 'MesloLGS Nerd Font', 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace",
@@ -274,6 +277,7 @@
   "security.workspace.trust.untrustedFiles": "open", // 直接在当前窗口打开受信任目录外的文件
   // -------------------- AI 功能 --------------------
   "chat.disableAIFeatures": true, // 关闭 VS Code 内置聊天与 AI 功能
+  "chat.agent.enabled": false, // 关闭内置聊天的 Agent 模式
   // -------------------- 遥测配置 --------------------
   "redhat.telemetry.enabled": false, // 禁用 RedHat 扩展遥测
   // =============================================================================

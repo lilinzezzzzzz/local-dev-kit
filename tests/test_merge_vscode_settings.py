@@ -77,6 +77,21 @@ class ConfigurationSplitTest(unittest.TestCase):
         self.assertNotIn("python.terminal.activateEnvironment", user)
         self.assertEqual(user["python.analysis.typeCheckingMode"], "basic")
         self.assertEqual(user["python.analysis.diagnosticMode"], "openFilesOnly")
+        self.assertEqual(
+            user["python.analysis.exclude"],
+            [
+                "**/.venv/**",
+                "**/venv/**",
+                "**/node_modules/**",
+                "**/__pycache__/**",
+                "**/dist/**",
+                "**/build/**",
+                "**/.git/**",
+            ],
+        )
+        self.assertTrue(user["python.analysis.indexing"])
+        self.assertEqual(user["python.analysis.userFileIndexingLimit"], 500)
+        self.assertFalse(user["python.analysis.autoImportCompletions"])
         self.assertNotIn("python.analysis.diagnosticSeverityOverrides", user)
         self.assertFalse(any(key.startswith("notebook.") for key in user))
 
@@ -139,7 +154,6 @@ class ConfigurationSplitTest(unittest.TestCase):
             "python.envFile",
             "python.terminal.useEnvFile",
             "python.analysis.extraPaths",
-            "python.analysis.exclude",
             "go.testFlags",
             "go.testTimeout",
             "go.testEnvVars",
@@ -153,6 +167,13 @@ class ConfigurationSplitTest(unittest.TestCase):
         self.assertNotIn("env", user["gopls"])
         for platform in ("windows", "linux", "osx"):
             self.assertNotIn("GOFLAGS", user[f"terminal.integrated.env.{platform}"])
+
+    def test_project_python_exclude_replaces_user_baseline(self) -> None:
+        user = settings_merger.merge_settings(BASE_DIR, "user")
+        project = settings_merger.merge_settings(BASE_DIR, "project-python")
+        effective = settings_merger.deep_merge(user, project)
+        self.assertEqual(effective["python.analysis.exclude"], project["python.analysis.exclude"])
+        self.assertNotEqual(user["python.analysis.exclude"], project["python.analysis.exclude"])
 
     def test_user_plus_project_preserves_source_explicit_setting_values(self) -> None:
         """保证源模板显式值在合并后不变，允许统一用户默认增加生效项。"""

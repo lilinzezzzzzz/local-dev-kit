@@ -104,6 +104,12 @@ uv sync --locked
 
 Go 项目需要在保存时额外检查代码，可参考 [golangci-lint v2 配置示例](CONFIGURATION.md#go-行为与项目差异)。
 
+## 只拉取代码
+
+在「源代码管理 → 存储库」中，找到目标仓库或工作树，点击该行的「… → 拉取」。拉取不会推送本地提交。需要推送时，单独选择「推送」。
+
+通用配置将 `git.enableStatusBarSync` 设为 `false`，隐藏仓库行和底部状态栏的同步按钮，也会隐藏未发布分支的发布按钮。菜单里的同步命令仍会拉取并推送。
+
 ## 恢复内置扩展禁用状态
 
 新机迁移或切换 Profile 后，按[内置扩展禁用清单](common/extensions-disabled.jsonc)分别核对 GitHub Copilot Chat 和 JS/TS 聊天扩展的全局禁用状态。清单仅供人工恢复和按需检查使用，应用脚本不会处理它。不要将它复制到项目的 `.vscode/extensions.json`。

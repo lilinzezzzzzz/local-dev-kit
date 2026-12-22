@@ -143,4 +143,6 @@ Go 项目需要在保存时额外检查代码，可参考 [golangci-lint v2 配�
 | 遵循项目的 `.editorconfig` | `editorconfig.editorconfig` |
 | 检查 Markdown 格式 | `davidanson.vscode-markdownlint` |
 
+安装 Makefile Tools 并应用用户模板后，打开 Makefile 项目目录时会自动配置项目。需要关闭自动配置时，参见 [`makefile.configureOnOpen` 的项目覆盖方式](CONFIGURATION.md#跨项目生效的偏好)。
+
 默认模板使用 YAML 扩展校验 Compose 文件。加装 Docker DX 后，如遇重复提示，可将 `docker.extension.enableComposeLanguageServer` 设为 `false`。需要用 Markdownlint 格式化文档时，在 `[markdown]` 中将 `editor.defaultFormatter` 设为 `DavidAnson.vscode-markdownlint`。

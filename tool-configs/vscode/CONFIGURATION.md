@@ -27,7 +27,7 @@
 用户模板中的 `[python]`、`[go]` 等语言块会按文件语言模式生效。Makefile 和 Dockerfile 的规则虽然放在 Go 用户模板中，但所有项目都能使用。
 
 - Makefile 使用 Tab，显示宽度为 4。Dockerfile 使用 4 个空格缩进。
-- Makefile 缩进规则无需安装扩展。需要在编辑器中选择和构建目标时，可[按需安装 Makefile Tools](README.md#按需安装)。模板不设置 `makefile.configureOnOpen`，是否在打开项目时自动配置由用户或项目决定。
+- Makefile 缩进规则无需安装扩展。[通用用户模板](common/settings.jsonc)将 `makefile.configureOnOpen` 设为 `true`。[按需安装 Makefile Tools](README.md#按需安装) 后，扩展会在打开 Makefile 项目目录时自动配置项目。需要手动配置的项目可在 `.vscode/settings.json` 中将该项设为 `false`。
 - 通用模板中的文件排除与监听排除适用于所有项目，项目可按需覆盖。
 - 用户模板不设置 Notebook 保存动作。Python 测试发现由项目覆盖控制。
 

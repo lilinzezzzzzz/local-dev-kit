@@ -42,6 +42,7 @@
 - 使用 Dark Modern 原生配色，默认显示辅助侧边栏。关闭单击和快速打开预览，每个编辑器组独立设置 12 个编辑器的上限。
 - 资源管理器保留 `.spec`、`.venv`、`venv` 和 `node_modules`。搜索跟随符号链接，跳过依赖目录、虚拟环境和常见构建产物。搜索仍尊重项目和全局忽略规则，若共享文档未出现在结果中，可临时关闭搜索视图的“使用排除设置和忽略文件”。
 - 集成终端保留会话恢复功能，分屏继承当前目录。各平台的 `terminal.integrated.env.*` 设置 Python 标准流编码为 UTF-8，并关闭字节码文件写入。
+- [通用模板](common/settings.jsonc)保留三个平台的终端环境变量。macOS 本地终端使用 `terminal.integrated.env.osx`，本机可省略 `terminal.integrated.env.windows` 和 `terminal.integrated.env.linux`。这项[检查规则](AGENTS.md#macos-本地终端的预期平台差异)不改变配置生成或应用行为。
 
 ### 多仓库与工作树
 

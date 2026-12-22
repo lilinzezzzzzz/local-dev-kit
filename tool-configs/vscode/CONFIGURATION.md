@@ -64,7 +64,9 @@
 
 ## 内置扩展禁用范围
 
-[通用设置](common/settings.jsonc)通过 `chat.disableAIFeatures` 关闭内置 AI 功能，通过 `chat.agent.enabled` 关闭聊天的 Agent 模式。VS Code 1.151.1 中，JS/TS 聊天扩展仍会在启动完成后激活。为避免这次加载，按[禁用清单](common/extensions-disabled.jsonc)单独管理它，保留提供补全、跳转和类型检查的 `vscode.typescript-language-features`。禁用聊天扩展不会阻止 Agent Host 启动。
+[通用设置](common/settings.jsonc)通过 `chat.disableAIFeatures` 关闭内置 AI 功能，通过 `chat.agent.enabled` 关闭聊天的 Agent 模式。VS Code 1.151.1 中，仅关闭这些功能后，JS/TS 聊天扩展仍可能在启动完成后激活。
+
+按[禁用清单](common/extensions-disabled.jsonc)在目标 Profile 中全局禁用 GitHub Copilot Chat（`GitHub.copilot-chat`）和 JS/TS 聊天扩展（`TypeScriptTeam.jsts-chat-features`）。保留提供补全、跳转和类型检查的 `vscode.typescript-language-features`。禁用聊天扩展不会阻止 Agent Host 启动。
 
 清单中的 `disabled` 仅约束目标 Profile 的全局禁用状态。移除条目只解除管理要求，不自动启用扩展。工作区覆盖另行核对。使用[扩展视图持久禁用](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#disable-an-extension)，操作见[恢复步骤](README.md#恢复内置扩展禁用状态)。`code --disable-extension` 只对新窗口临时生效。
 

@@ -6,6 +6,8 @@
     "ms-vscode-remote.remote-containers",
     "ms-azuretools.vscode-containers",
     "docker.docker",
+    // Makefile 构建
+    "ms-vscode.makefile-tools",
     // 接口定义、代码风格与文档
     "bufbuild.vscode-buf",
     "editorconfig.editorconfig",

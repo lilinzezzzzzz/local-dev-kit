@@ -28,6 +28,12 @@
 
 首次检查、换 Profile 或缺少可信基线时，只做两方比较。单列本机独有项和模板独有项，考虑平台、远程环境和项目差异。Git 旧版本、生成文件和上次检查摘要只能提供线索，不能证明用户接受过某项设置。
 
+#### macOS 本地终端的预期平台差异
+
+检查 macOS 本地用户设置时，若模板中的 `terminal.integrated.env.windows` 或 `terminal.integrated.env.linux` 在本机缺失，将缺失的键单列为「预期平台差异」，不计入待同步项，不建议补齐。两方和三方比较均适用。
+
+本机已存在的键（包括显式 `null` 或空对象）和 `terminal.integrated.env.osx` 仍按常规规则比较。检查远程环境、开发容器或其他操作系统时，按终端实际运行的平台判断。
+
 #### 核对内置扩展禁用状态
 
 - 读取[禁用清单](common/extensions-disabled.jsonc)的 `disabled` 数组，按 `publisher.name` 忽略大小写比较。核对目标版本随包扩展的清单或扩展视图，单独报告确认不存在的 ID。`code --list-extensions` 不能证明内置扩展的启用状态。

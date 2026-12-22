@@ -2,7 +2,6 @@
   // 用户级 Go 默认设置，与 common/settings.jsonc 合并
 
   // Go 工具与编辑体验
-  "go.useLanguageServer": true, // 启用 Go 语言服务器 (gopls)
   "go.toolsManagement.autoUpdate": false, // 手动管理工具升级
   "go.alternateTools": {
     "go": "~/.local/share/mise/shims/go" // 使用 mise 管理项目 Go 版本

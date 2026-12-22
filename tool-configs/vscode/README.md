@@ -130,7 +130,7 @@ Go 项目需要在保存时额外检查代码，可参考 [golangci-lint v2 配�
 
 ### 按需安装
 
-[可选清单](common/extensions-optional.jsonc) 单独保留以下 7 个扩展。按项目需要选取 ID，追加到项目 `.vscode/extensions.json` 的 `recommendations` 数组中，保留已有条目并去重。
+[可选清单](common/extensions-optional.jsonc) 单独保留以下 8 个扩展。按项目需要选取 ID，追加到项目 `.vscode/extensions.json` 的 `recommendations` 数组中，保留已有条目并去重。
 
 | 使用场景 | 扩展 ID |
 | --- | --- |
@@ -138,6 +138,7 @@ Go 项目需要在保存时额外检查代码，可参考 [golangci-lint v2 配�
 | 在容器内开发 | `ms-vscode-remote.remote-containers` |
 | 管理容器和镜像 | `ms-azuretools.vscode-containers` |
 | 编辑 Dockerfile、Compose 或 Bake 文件 | `docker.docker` |
+| 使用 Makefile Tools 选择并构建 Makefile 目标 | `ms-vscode.makefile-tools` |
 | 使用 Protobuf 和 Buf | `bufbuild.vscode-buf` |
 | 遵循项目的 `.editorconfig` | `editorconfig.editorconfig` |
 | 检查 Markdown 格式 | `davidanson.vscode-markdownlint` |

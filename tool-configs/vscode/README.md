@@ -104,7 +104,7 @@ Go 项目需要在保存时额外检查代码，可参考 [golangci-lint v2 配�
 
 ## 恢复内置扩展禁用状态
 
-新机迁移或切换 Profile 后，单独核对[内置扩展禁用清单](common/extensions-disabled.jsonc)。清单仅供人工恢复和按需检查使用，应用脚本不会处理它。不要将它复制到项目的 `.vscode/extensions.json`。
+新机迁移或切换 Profile 后，按[内置扩展禁用清单](common/extensions-disabled.jsonc)分别核对 GitHub Copilot Chat 和 JS/TS 聊天扩展的全局禁用状态。清单仅供人工恢复和按需检查使用，应用脚本不会处理它。不要将它复制到项目的 `.vscode/extensions.json`。
 
 1. 在目标 Profile 打开扩展视图，输入 `@builtin`，按清单中的 ID 核对发布者和扩展名。只处理清单列出的扩展。
 2. 对仍启用的条目选择「禁用」，避免选择「禁用（工作区）」。已禁用的跳过，找不到的记录下来，不安装同名替代品。

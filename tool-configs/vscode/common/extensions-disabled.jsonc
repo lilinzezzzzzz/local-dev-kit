@@ -1,5 +1,7 @@
 {
   "disabled": [
+    // 在目标 Profile 中全局禁用 GitHub Copilot Chat。
+    "GitHub.copilot-chat",
     // 不使用 Copilot 的 JS/TS 聊天功能，避免该扩展在启动后自动激活。
     "TypeScriptTeam.jsts-chat-features"
   ]

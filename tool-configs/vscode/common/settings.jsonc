@@ -194,6 +194,20 @@
   },
   // -------------------- 主题配置 --------------------
   "workbench.colorTheme": "Dark Modern", // 内置颜色主题
+  "workbench.colorCustomizations": {
+    "tab.activeBackground": "#49366b",
+    "tab.activeForeground": "#ffffff",
+    "tab.activeBorderTop": "#f0abfc",
+    "tab.unfocusedActiveBackground": "#352c49",
+    "tab.unfocusedActiveForeground": "#e4dcef",
+    "tab.unfocusedActiveBorderTop": "#986ba5",
+    "list.activeSelectionBackground": "#49366b",
+    "list.activeSelectionForeground": "#ffffff",
+    "list.inactiveSelectionBackground": "#352c49",
+    "list.inactiveSelectionForeground": "#e4dcef",
+    "list.hoverBackground": "#2d253a",
+    "list.focusOutline": "#986ba5"
+  },
   "workbench.iconTheme": "material-icon-theme", // 文件图标主题
   "workbench.productIconTheme": "material-product-icons", // 界面图标主题
   // -------------------- 终端配置（跨平台）--------------------

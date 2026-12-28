@@ -134,6 +134,10 @@ Go 项目需要在保存时额外检查代码，可参考 [golangci-lint v2 配�
 
 默认使用 VS Code 内置的 Dark Modern 颜色主题。Material Icon Theme 提供文件图标，Material Product Icons 提供界面图标。编辑器和集成终端均首选 Source Code Pro，缺失的字形优先回退到 MesloLGS Nerd Font。字体需在本机另行安装。
 
+[通用配置](common/settings.jsonc) 通过 `workbench.colorCustomizations` 为当前文件标签设置深紫底、白字和浅粉色顶边。未聚焦的编辑器组用暗紫底、淡紫色文字和灰紫色顶边标出当前文件。标签底边、其他标签、标签悬停配色和分隔线沿用主题默认值。
+
+资源管理器获得焦点时，选中项显示深紫底和白字。焦点移到编辑器后，选中项改用暗紫底和淡紫色文字。`list.*` 还设置了暗紫色悬停背景和灰紫色焦点轮廓。这些配色也适用于搜索结果、源代码管理等共用列表或树形控件的视图。
+
 安装 [Python 扩展](https://marketplace.visualstudio.com/items?itemName=ms-python.python) 时，VS Code 默认会一并安装 Pylance、Python Environments 和 Python Debugger。这三个扩展已计入上述 11 个推荐项。用 `code --list-extensions` 查看已安装项。
 
 ### 按需安装

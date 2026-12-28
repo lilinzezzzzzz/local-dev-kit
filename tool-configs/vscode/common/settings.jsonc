@@ -194,6 +194,20 @@
   },
   // -------------------- 主题配置 --------------------
   "workbench.colorTheme": "Dark Modern", // 内置颜色主题
+  "workbench.colorCustomizations": {
+    "tab.activeBackground": "#49366b",
+    "tab.activeForeground": "#ffffff",
+    "tab.activeBorderTop": "#f0abfc",
+    "tab.unfocusedActiveBackground": "#352c49",
+    "tab.unfocusedActiveForeground": "#e4dcef",
+    "tab.unfocusedActiveBorderTop": "#986ba5",
+    "list.activeSelectionBackground": "#49366b",
+    "list.activeSelectionForeground": "#ffffff",
+    "list.inactiveSelectionBackground": "#352c49",
+    "list.inactiveSelectionForeground": "#e4dcef",
+    "list.hoverBackground": "#2d253a",
+    "list.focusOutline": "#986ba5"
+  },
   "workbench.iconTheme": "material-icon-theme", // 文件图标主题
   "workbench.productIconTheme": "material-product-icons", // 界面图标主题
   // -------------------- 终端配置（跨平台）--------------------
@@ -262,7 +276,7 @@
   "git.pruneOnFetch": false, // 抓取时不主动清理远程跟踪引用
   // Git 性能优化
   "git.autoRepositoryDetection": true, // 自动检测 Git 仓库
-  "git.enableStatusBarSync": true, // 状态栏显示同步状态
+  "git.enableStatusBarSync": false, // 隐藏仓库行和状态栏的同步、发布按钮
   "scm.defaultViewSortKey": "name", // SCM 视图按文件名排序
   "git.repositoryScanMaxDepth": 1, // 仓库扫描最大深度
   // VS Code SCM 面板配置

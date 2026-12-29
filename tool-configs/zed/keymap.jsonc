@@ -1,0 +1,17 @@
+[
+  {
+    "context": "Pane",
+    "use_key_equivalents": true,
+    "bindings": {
+      "alt-cmd-left": "pane::GoBack",
+      "alt-cmd-right": "pane::GoForward"
+    }
+  },
+  {
+    "context": "Editor && mode == full",
+    "use_key_equivalents": true,
+    "bindings": {
+      "alt-cmd-l": "editor::Format"
+    }
+  }
+]

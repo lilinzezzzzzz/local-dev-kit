@@ -1,0 +1,163 @@
+{
+  // 界面、字体和键位
+  "restore_on_startup": "last_workspace",
+  "base_keymap": "VSCode",
+  "ui_font_family": "Source Code Pro",
+  "ui_font_size": 14,
+  "buffer_font_family": "Source Code Pro",
+  "buffer_font_size": 12,
+  "buffer_font_fallbacks": [
+    "MesloLGS Nerd Font",
+    "JetBrains Mono",
+    "Fira Code",
+    "Consolas",
+    "Courier New",
+    "monospace"
+  ],
+  "markdown_preview": {
+    "code_font_family": "Source Code Pro"
+  },
+  "icon_theme": "Material Icon Theme",
+  "theme": {
+    "mode": "dark",
+    "light": "Ayu Light",
+    "dark": "macOS Classic Dark"
+  },
+  "use_display_p3": true,
+  "window_title_format": "${fileName}${separator}${projectName}${separator}${branch}",
+  "agent": {
+    "enabled": false,
+    "button": false
+  },
+  "show_edit_predictions": true,
+
+  // 编辑、保存和搜索
+  "autosave": "on_focus_change",
+  "line_ending": "prefer_lf",
+  "ensure_final_newline_on_save": true,
+  "remove_trailing_whitespace_on_save": false,
+  "preferred_line_length": 120,
+  "soft_wrap": "none",
+  "show_whitespaces": "boundary",
+  "colorize_brackets": true,
+  "semantic_tokens": "combined",
+  "inlay_hints": {
+    "enabled": true
+  },
+  "code_lens": "on",
+  "show_signature_help_after_edits": true,
+  "diagnostics": {
+    "inline": {
+      "enabled": true
+    }
+  },
+  "linked_edits": true,
+  "use_auto_surround": true,
+  "indent_guides": {
+    "enabled": true
+  },
+  "sticky_scroll": {
+    "enabled": true
+  },
+  "vertical_scroll_margin": 3.0,
+  "minimap": {
+    "show": "always",
+    "max_width_columns": 80
+  },
+  "rounded_selection": true,
+  "current_line_highlight": "all",
+  "cursor_blink": true,
+  "use_smartcase_search": true,
+  "search": {
+    "include_ignored": false
+  },
+  // 缓存和构建产物的排除项追加到 Zed 默认列表。
+  "file_scan_exclusions": [
+    "**/.pnpm-store",
+    "**/.yarn/cache",
+    "**/*.pyc",
+    "**/*.pyo",
+    "**/__pycache__",
+    "**/.pytest_cache",
+    "**/.ruff_cache",
+    "**/.mypy_cache",
+    "**/.hypothesis",
+    "**/.tox",
+    "**/.nox",
+    "**/.pylance",
+    "**/*.egg-info",
+    "**/htmlcov",
+    "**/.turbo",
+    "**/.next",
+    "**/.nuxt",
+    "**/coverage",
+    "**/.idea",
+    "..."
+  ],
+  "languages": {
+    "Python": {
+      "format_on_save": "off",
+      // 手动格式化使用 Ruff，导入顺序由独立的整理导入命令处理。
+      "code_actions_on_format": {
+        "source.organizeImports.ruff": false
+      }
+    }
+  },
+
+  // 标签页、项目树和 Git
+  "max_tabs": 12,
+  "preview_tabs": {
+    "enabled": false,
+    "enable_preview_from_file_finder": false
+  },
+  "tab_bar": {
+    "show": true
+  },
+  "tabs": {
+    "git_status": true,
+    "close_position": "right"
+  },
+  "project_panel": {
+    "dock": "left",
+    "git_status": true,
+    "auto_fold_dirs": false
+  },
+  "outline_panel": {
+    "git_status": true
+  },
+  "git_panel": {
+    "dock": "right",
+    "tree_view": true,
+    "show_count_badge": true,
+    "entry_primary_click_action": "file_diff"
+  },
+  "git": {
+    "diff_base": "head",
+    "inline_blame": {
+      "enabled": true
+    }
+  },
+
+  // 集成终端
+  "terminal": {
+    "env": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONIOENCODING": "utf-8"
+    },
+    "font_size": 12.5,
+    "font_family": "Source Code Pro",
+    "font_fallbacks": [
+      "MesloLGS Nerd Font",
+      "JetBrains Mono",
+      "Fira Code",
+      "monospace"
+    ],
+    "line_height": {
+      "custom": 1.2
+    },
+    "cursor_shape": "bar",
+    "blinking": "on",
+    "max_scroll_history_lines": 10000,
+    "bell": "off"
+  }
+}
